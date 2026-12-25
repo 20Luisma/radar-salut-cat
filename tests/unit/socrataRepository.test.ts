@@ -76,6 +76,7 @@ describe('SalutDataRepository', () => {
     expect((await repo.getPrimaryCareByAbs('toString')).data).toBeNull();
     expect((await repo.getPrimaryCareByAbs('__proto__')).data).toBeNull();
     expect((await repo.getPrimaryCareByAbs('')).data).toBeNull();
+    expect((await repo.getPrimaryCareCatalunyaBenchmark()).data?.spendingPerCapitaEur).toBe(197.78);
     expect((await repo.getHealthFacilities()).data?.length).toBeGreaterThan(0);
     const deas = await repo.getDeaInBoundingBox({
       minLat: 41.38,
@@ -227,6 +228,18 @@ describe('SalutDataRepository', () => {
     const deaUrl = new URL(String(fetchMock.mock.calls[5]?.[0]));
     expect(deaUrl.searchParams.get('$select')).not.toContain('titular');
     expect(deaUrl.searchParams.get('$order')).toBe('numero_inscripcio ASC');
+
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify([
+          { any: '2022', codi_indicador: 'APDG00101', nom_variable: 'ind_0', sum_valor: '1000' },
+          { any: '2022', codi_indicador: 'APDG00401', nom_variable: 'ind_0', sum_valor: '200000' }
+        ]),
+        { status: 200 }
+      )
+    );
+    const catBench = await repo.getPrimaryCareCatalunyaBenchmark();
+    expect(catBench.ok && catBench.data?.spendingPerCapitaEur).toBe(200);
   });
 
   it('rejects non-empty unparseable ABS payloads instead of caching empty data', async () => {

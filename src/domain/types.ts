@@ -146,3 +146,35 @@ export type RepositoryResult<T> =
       error: string;
       attribution: DatasetAttribution;
     };
+
+/** Comparative population benchmark against the Catalunya ABS average. */
+export interface PopulationBenchmark {
+  year: number;
+  catalunyaAvgAbsPopulation: number;
+  catalunyaPct65Plus: number;
+  absCount: number;
+  populationPercentile: number | null;
+  agingPercentile: number | null;
+  pct65DeltaPoints: number | null;
+}
+
+export interface IndicatorBenchmarkEntry {
+  catalunyaValue: number;
+  deltaValue: number;
+  deltaPercent: number | null;
+}
+
+/** Comparative Central de Resultats benchmark against the Catalunya aggregate. */
+export interface PrimaryCareBenchmark {
+  year: number;
+  catalunyaSpendingPerCapitaEur: number | null;
+  spendingDeltaPercent: number | null;
+  byIndicator: Partial<Record<PrimaryCareIndicatorCode, IndicatorBenchmarkEntry>>;
+}
+
+/** Nearest essential care facilities across Catalonia regardless of search radius. */
+export interface NearestHealthResources {
+  cap: (HealthFacility & { distanceMeters: number }) | null;
+  cuap: (HealthFacility & { distanceMeters: number }) | null;
+  hospital: (HealthFacility & { distanceMeters: number }) | null;
+}
