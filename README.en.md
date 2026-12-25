@@ -7,28 +7,44 @@
 
 Public, open-source, zero-cost web application (**no mandatory accounts, no paid API keys**) providing an objective overview of **public primary-care indicators (CAP/ABS), healthcare facilities, and automated external defibrillators (AED/DEA) across Catalonia**, powered by official open data from **Transparència Catalunya / Departament de Salut / CatSalut** (CC BY 4.0).
 
-> **Current status:** Initial bootstrap with ITV 7/7 quality harness and CI pipeline. Next phase: live official MVP data layers.
+> **Current status:** Working MVP completed on `main` with **ITV 7/7 `APTO`**, REST API, stateless MCP server (`POST /mcp`), and bilingual web UI backed by locally served Leaflet. Public VPS deployment pending activation.
+
+## What the MVP includes
+
+- **Interactive health map (local Leaflet + OpenStreetMap):** click anywhere in Catalonia, official Basic Health Area (ABS) boundary polygon, configurable radius (`1 km`, `2 km`, `5 km`, `10 km`), toggleable layers (`CAP`, `CUAP / Continuing Care`, `Hospitals`, `DEA`), and safe popups.
+- **Territorial search:** accent- and case-insensitive local search (ABS, municipalities, and healthcare facilities) with optional throttled Nominatim fallback bounded to Catalonia, quick-access presets, and optional browser geolocation.
+- **Official data overview:**
+  - Registered ABS population (`ftq4-h9vk`, updated through 2026) and `% >= 65` years.
+  - Central de Resultats primary-care indicators (`tt92-bngg`, latest published year 2022) with exact `n/d` aggregation and per-capita spending (`€/inhab.`).
+  - Nearby healthcare facilities (`8gmd-gz7i`) with category counts, distances, and schedules.
+  - Nearby DEA defibrillators (`wpud-ukyg`) with personal holder names excluded.
+  - Direct link to the official **CatSalut waiting-lists portal**.
+- **Accessible and bilingual:** **Catalan and neutral Spanish** UI, light/dark theme, **WCAG 2.1 AA**, and strict **CSP `'self'`**.
 
 ## Quick local run (Mac / Linux)
 
 Requirements: **Node.js >= 22 LTS**.
 
 ```bash
+# Live mode (queries Transparència Catalunya / Socrata directly)
 git clone https://github.com/20Luisma/radar-salut-cat.git && cd radar-salut-cat && npm ci && npm run build && npm start
+
+# Instant offline demo mode (local fixtures)
+OFFLINE_FIXTURES=true npm start
 ```
 
 Open in your browser: `http://127.0.0.1:4190`
 
-## Base architecture
+## Actual architecture
 
 ```mermaid
 flowchart LR
-  WEB["Web UI (Leaflet · CA/ES · WCAG AA)"]
-  INT["Interfaces (node:http · CSP · Rate Limit)"]
-  APP["Application (Resilient Orchestration)"]
-  DOM["Pure Domain (Geodesy & Indicators)"]
-  INF["Infrastructure (Disk Cache · ErrorLogger)"]
-  SRC["Open Data (Generalitat / CatSalut CC BY 4.0)"]
+  WEB["Web UI (Local Leaflet · CA/ES · WCAG AA)"]
+  INT["Interfaces (node:http · REST API · MCP · Rate Limit · CSP)"]
+  APP["Application (RadiografiaService · LocationSearchService · Promise.allSettled)"]
+  DOM["Pure Domain (Geodesy · Point-in-Polygon · n/d Normalizers)"]
+  INF["Infrastructure (JsonDiskCache · SocrataClient · Nominatim · ErrorLogger)"]
+  SRC["Official Sources (Transparència Catalunya CC BY 4.0 · OpenStreetMap)"]
 
   WEB --> INT
   INT --> APP
@@ -37,18 +53,44 @@ flowchart LR
   INF --> SRC
 ```
 
-**Key engineering decisions:**
-- **Zero heavy dependencies:** native `node:http` server, strict TypeScript, and atomic JSON disk caching.
-- **Security & privacy from day 1:** defensive HTTP headers (`CSP`, `nosniff`, `SAMEORIGIN`, `Referrer-Policy`), IP rate limiting, zero tracking, and zero personal data.
-- **Automated quality gate (ITV 7/7 + CI):** `typecheck`, Vitest with `>= 75%` coverage, Playwright E2E, `npm audit` at 0 CVEs, and `.githooks/pre-push`.
+**Key engineering decisions and real problems solved:**
+- **GDPR privacy at the source:** the `titular` field in the DEA registry (`wpud-ukyg`) can contain individual names; it is excluded upstream in the Socrata `$select` allowlist and never cached or exposed.
+- **Exact statistical aggregation:** Central de Resultats (`tt92-bngg`) holds millions of rows; it is queried on demand per `codi_abs_c` by summing numerators `n` and denominators `d` via SoQL (never averaging percentages or downloading the full dataset).
+- **Strict CSP `'self'` without duplicating bundles:** Leaflet is served through an explicit allowlist directly from `node_modules/leaflet/dist` under `/vendor/leaflet/*`, paired with anti-XSS DOM building (`textContent`) and semantic `<progress>` meters with zero inline styles.
+- **Resilience to upstream outages:** parallel `Promise.allSettled` orchestration, atomic JSON disk cache (`tmp + rename` with SHA-256 anti-collision digest), and stale-while-error fallback with per-source status reporting.
 
-## Planned official sources (CC BY 4.0)
+## Public endpoints and MCP tools
+
+| Path | Method | Description |
+| --- | --- | --- |
+| `/api/health` | `GET` | Service status and runtime mode (`live` or `fixtures`). |
+| `/api/abs?region=<optional>` | `GET` | Lists ABS boundaries with registered population summaries. |
+| `/api/search?q=<text>&limit=<1..15>` | `GET` | Searches ABS, municipalities, healthcare facilities, and addresses. |
+| `/api/radiografia?lat=<lat>&lng=<lng>&radius=<250..15000>` | `GET` | Full territorial health overview with CC BY 4.0 attribution. |
+| `/mcp` | `POST` | Stateless JSON-RPC 2.0 MCP server (`2025-03-26`, 64 KB limit). |
+| `/llms.txt` | `GET` | Machine-readable summary for AI agents and search engines. |
+
+**Read-only MCP tools:**
+- `search_catalunya_health_location` (`query`, `limit?`)
+- `get_health_radiografia` (`lat`, `lng`, `radiusMeters?`)
+- `list_catalunya_abs` (`region?`)
+
+## Verified official sources (CC BY 4.0)
 
 - [Central de Resultats — Primary Care (`tt92-bngg`)](https://analisi.transparenciacatalunya.cat/d/tt92-bngg)
 - [Basic Health Areas — ABS (`tqzv-uu8e`)](https://analisi.transparenciacatalunya.cat/d/tqzv-uu8e)
 - [Population by Basic Health Area (`ftq4-h9vk`)](https://analisi.transparenciacatalunya.cat/d/ftq4-h9vk)
 - [Catalonia Public Facilities (`8gmd-gz7i`)](https://analisi.transparenciacatalunya.cat/d/8gmd-gz7i)
 - [Public Defibrillator Registry — DEA (`wpud-ukyg`)](https://analisi.transparenciacatalunya.cat/d/wpud-ukyg)
+- [Official CatSalut waiting lists](https://salut.gencat.cat/ca/coneix-catsalut/acces-sistema-salut/llistes-espera/) *(direct official link)*
+
+## Local quality & tests
+
+```bash
+npm run typecheck && npm run test:coverage && npm run build && npm run test:e2e && npm run audit:deps
+```
+
+Environment variables are documented in [`.env.example`](.env.example).
 
 ## Legal & medical disclaimer
 
