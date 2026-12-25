@@ -24,7 +24,8 @@ import {
   FIXTURE_ABS_POPULATION,
   FIXTURE_DEA_DEVICES,
   FIXTURE_FACILITIES,
-  FIXTURE_PRIMARY_CARE
+  FIXTURE_PRIMARY_CARE,
+  FIXTURE_PRIMARY_CARE_CATALUNYA
 } from '../fixtures/offlineFixtures.js';
 import type { ErrorLogger } from '../logger.js';
 import {
@@ -39,6 +40,7 @@ export interface SalutRepository {
   getAbsAreas(): Promise<RepositoryResult<AbsArea[]>>;
   getAbsPopulationMap(): Promise<RepositoryResult<Record<string, AbsPopulation>>>;
   getPrimaryCareByAbs(absCode: string): Promise<RepositoryResult<PrimaryCareSummary | null>>;
+  getPrimaryCareCatalunyaBenchmark(): Promise<RepositoryResult<PrimaryCareSummary | null>>;
   getHealthFacilities(): Promise<RepositoryResult<HealthFacility[]>>;
   getDeaInBoundingBox(bbox: BoundingBox): Promise<RepositoryResult<DeaDevice[]>>;
 }
@@ -208,6 +210,36 @@ export class SalutDataRepository implements SalutRepository {
       });
       return aggregatePrimaryCareIndicators(normalized, rows);
     });
+  }
+
+  async getPrimaryCareCatalunyaBenchmark(): Promise<RepositoryResult<PrimaryCareSummary | null>> {
+    const attribution = buildAttribution(
+      DATASET_IDS.PRIMARY_CARE,
+      'Central de Resultats — Mitjana Catalunya (AQuAS)'
+    );
+    if (this.config.offlineFixtures) {
+      return {
+        ok: true,
+        data: FIXTURE_PRIMARY_CARE_CATALUNYA,
+        fromCache: false,
+        stale: false,
+        attribution
+      };
+    }
+    return this.fetchWithCache(
+      'primary_care_catalunya_benchmark_v1',
+      CACHE_TTL_MS.ABS_AREAS,
+      attribution,
+      async () => {
+        const rows = await this.client.query(DATASET_IDS.PRIMARY_CARE, {
+          select: 'any,codi_indicador,nom_variable,sum(valor) as sum_valor',
+          where: `any='2022' AND nom_variable in('n','d','ind_0') AND codi_indicador in(${INDICATOR_IN_CLAUSE})`,
+          group: 'any,codi_indicador,nom_variable',
+          limit: 100
+        });
+        return aggregatePrimaryCareIndicators('CAT', rows);
+      }
+    );
   }
 
   async getHealthFacilities(): Promise<RepositoryResult<HealthFacility[]>> {

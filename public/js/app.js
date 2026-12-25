@@ -6,11 +6,13 @@ import {
   renderDeaCard,
   renderFacilitiesCard,
   renderPrimaryCareCard,
+  renderQuickAccessCard,
   renderSourcesCard,
   renderWaitingListsCard
 } from './renderers.js';
 
 const DEFAULT_POINT = { lat: 41.3888, lng: 2.1618 };
+const ALLOWED_RADII = [1000, 2000, 5000, 10000];
 
 function readPref(key, fallback) {
   try {
@@ -28,6 +30,37 @@ function savePref(key, value) {
   }
 }
 
+function parseInitialUrlState() {
+  const params = new URLSearchParams(window.location.search);
+  const rawLat = Number(params.get('lat'));
+  const rawLng = Number(params.get('lng'));
+  const hasValidPoint =
+    params.has('lat') &&
+    params.has('lng') &&
+    Number.isFinite(rawLat) &&
+    Number.isFinite(rawLng) &&
+    rawLat >= 40.45 &&
+    rawLat <= 42.95 &&
+    rawLng >= 0.1 &&
+    rawLng <= 3.4;
+
+  const rawRadius = Number(params.get('radius'));
+  const radiusMeters = ALLOWED_RADII.includes(rawRadius) ? rawRadius : 2000;
+  const rawLang = params.get('lang');
+  const lang =
+    rawLang === 'es' || rawLang === 'ca'
+      ? rawLang
+      : readPref('rsc-lang', 'ca') === 'es'
+        ? 'es'
+        : 'ca';
+
+  return {
+    point: hasValidPoint ? { lat: rawLat, lng: rawLng } : { ...DEFAULT_POINT },
+    radiusMeters,
+    lang
+  };
+}
+
 function clearSelect(select) {
   while (select.firstChild) {
     select.removeChild(select.firstChild);
@@ -41,11 +74,13 @@ function addOption(select, value, label) {
   select.appendChild(opt);
 }
 
+const initialUrl = parseInitialUrlState();
+
 const state = {
-  lang: readPref('rsc-lang', 'ca') === 'es' ? 'es' : 'ca',
+  lang: initialUrl.lang,
   theme: readPref('rsc-theme', 'light') === 'dark' ? 'dark' : 'light',
-  point: { ...DEFAULT_POINT },
-  radiusMeters: 2000,
+  point: initialUrl.point,
+  radiusMeters: initialUrl.radiusMeters,
   lastReport: null,
   healthMode: null,
   locations: [],
@@ -61,12 +96,14 @@ const refs = {
   health: document.getElementById('health-status'),
   btnCa: document.getElementById('btn-lang-ca'),
   btnEs: document.getElementById('btn-lang-es'),
+  btnShare: document.getElementById('btn-share'),
   btnTheme: document.getElementById('btn-theme'),
   regionSelect: document.getElementById('region-select'),
   locationSelect: document.getElementById('location-select'),
   radiusSelect: document.getElementById('radius-select'),
   btnGeolocate: document.getElementById('btn-geolocate'),
   banner: document.getElementById('report-banner'),
+  cardQuickAccess: document.getElementById('card-quick-access'),
   cardAbs: document.getElementById('card-abs'),
   cardPrimaryCare: document.getElementById('card-primary-care'),
   cardFacilities: document.getElementById('card-facilities'),
@@ -78,6 +115,19 @@ const refs = {
 const mapView = new HealthMapView('map', (lat, lng) => {
   void loadRadiografia(lat, lng);
 });
+
+function syncUrl() {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('lat', state.point.lat.toFixed(4));
+    url.searchParams.set('lng', state.point.lng.toFixed(4));
+    url.searchParams.set('radius', String(state.radiusMeters));
+    url.searchParams.set('lang', state.lang);
+    window.history.replaceState(null, '', url.toString());
+  } catch {
+    // Ignore history restrictions.
+  }
+}
 
 function setBanner(text, isError = false) {
   if (!refs.banner) return;
@@ -148,6 +198,7 @@ function renderReport(report) {
       radius: formatMeters(report.query.radiusMeters)
     })
   );
+  if (refs.cardQuickAccess) renderQuickAccessCard(refs.cardQuickAccess, report, state.lang);
   if (refs.cardAbs) renderAbsCard(refs.cardAbs, report, state.lang);
   if (refs.cardPrimaryCare) renderPrimaryCareCard(refs.cardPrimaryCare, report, state.lang);
   if (refs.cardFacilities) renderFacilitiesCard(refs.cardFacilities, report, state.lang);
@@ -168,6 +219,7 @@ function applyLanguage(nextLang) {
   updateHealthLabel();
   populateRegionSelect();
   populateLocationSelect();
+  syncUrl();
   if (state.lastReport) renderReport(state.lastReport);
 }
 
@@ -204,6 +256,7 @@ async function loadRadiografia(lat, lng) {
   const controller = new AbortController();
   state.activeController = controller;
   state.point = { lat, lng };
+  syncUrl();
   setBanner(t(state.lang, 'loadingReport'));
 
   try {
@@ -227,6 +280,20 @@ async function loadRadiografia(lat, lng) {
 function bindEvents() {
   refs.btnCa?.addEventListener('click', () => applyLanguage('ca'));
   refs.btnEs?.addEventListener('click', () => applyLanguage('es'));
+  refs.btnShare?.addEventListener('click', async () => {
+    syncUrl();
+    try {
+      await navigator.clipboard?.writeText(window.location.href);
+    } catch {
+      // Clipboard may be unavailable in restricted contexts.
+    }
+    if (refs.btnShare) {
+      refs.btnShare.textContent = t(state.lang, 'shareCopied');
+      setTimeout(() => {
+        if (refs.btnShare) refs.btnShare.textContent = t(state.lang, 'shareButton');
+      }, 2000);
+    }
+  });
   refs.btnTheme?.addEventListener('click', () => {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
     savePref('rsc-theme', state.theme);
@@ -275,8 +342,9 @@ function bindEvents() {
   }
 }
 
+if (refs.radiusSelect) refs.radiusSelect.value = String(state.radiusMeters);
 bindEvents();
 applyLanguage(state.lang);
 void checkHealth();
 void loadLocations();
-void loadRadiografia(DEFAULT_POINT.lat, DEFAULT_POINT.lng);
+void loadRadiografia(state.point.lat, state.point.lng);

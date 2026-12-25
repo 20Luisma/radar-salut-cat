@@ -41,6 +41,13 @@ function makeFakeRepo(): SalutRepository {
       stale: false,
       attribution: buildAttribution(DATASET_IDS.PRIMARY_CARE, 'PC')
     }),
+    getPrimaryCareCatalunyaBenchmark: async () => ({
+      ok: true,
+      data: null,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.PRIMARY_CARE, 'PC CAT')
+    }),
     getHealthFacilities: async () => ({
       ok: true,
       data: [...FIXTURE_FACILITIES],

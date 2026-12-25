@@ -95,6 +95,85 @@
   font-size: 0.95rem;
 }
 
+.chip-outline {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.quick-access-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.qa-tile {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--brand-primary);
+  border-radius: 8px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qa-cap { border-left-color: var(--layer-cap); }
+.qa-cuap { border-left-color: var(--layer-cuap); }
+.qa-hospital { border-left-color: var(--layer-hospital); }
+.qa-dea { border-left-color: var(--layer-dea); }
+
+.qa-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.qa-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.qa-meta {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.bench-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.delta-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.delta-pill.is-high {
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+  border-color: var(--border-strong);
+}
+
+.delta-pill.is-low {
+  background: var(--status-warn-bg);
+  color: var(--status-warn-fg);
+  border-color: var(--status-warn-border);
+}
+
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));

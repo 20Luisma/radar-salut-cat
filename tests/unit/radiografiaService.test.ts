@@ -6,7 +6,8 @@ import {
   FIXTURE_ABS_POPULATION,
   FIXTURE_DEA_DEVICES,
   FIXTURE_FACILITIES,
-  FIXTURE_PRIMARY_CARE
+  FIXTURE_PRIMARY_CARE,
+  FIXTURE_PRIMARY_CARE_CATALUNYA
 } from '../../src/infrastructure/fixtures/offlineFixtures.js';
 import { DATASET_IDS, buildAttribution } from '../../src/infrastructure/socrata/datasets.js';
 import type { SalutRepository } from '../../src/infrastructure/socrata/salutRepository.js';
@@ -33,6 +34,13 @@ function createFakeRepo(overrides: Partial<SalutRepository> = {}): SalutReposito
       fromCache: false,
       stale: false,
       attribution: buildAttribution(DATASET_IDS.PRIMARY_CARE, 'PC')
+    }),
+    getPrimaryCareCatalunyaBenchmark: async () => ({
+      ok: true,
+      data: FIXTURE_PRIMARY_CARE_CATALUNYA,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.PRIMARY_CARE, 'PC CAT')
     }),
     getHealthFacilities: async () => ({
       ok: true,
@@ -64,6 +72,10 @@ describe('RadiografiaService', () => {
     expect(bcn.dea.total).toBe(1);
     expect(bcn.dea.nearestMeters).not.toBeNull();
     expect(bcn.waitingLists.url).toContain('llistes-espera');
+    expect(bcn.nearestResources.cap?.id).toBe('fx-cap-bcn-1');
+    expect(bcn.nearestResources.hospital?.id).toBe('fx-hosp-bcn-1');
+    expect(bcn.benchmarks.population?.absCount).toBe(3);
+    expect(bcn.benchmarks.primaryCare?.catalunyaSpendingPerCapitaEur).toBe(197.78);
     expect(bcn.sources.abs.ok).toBe(true);
 
     const girona = await service.getRadiografia(41.9818, 2.8237, 2_000);

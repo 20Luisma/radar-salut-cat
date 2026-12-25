@@ -76,11 +76,19 @@ describe('REST API endpoints', () => {
       abs: { code: string } | null;
       population: { year: number } | null;
       primaryCare: { year: number } | null;
+      nearestResources: { hospital: { id: string } | null };
+      benchmarks: {
+        population: { absCount: number } | null;
+        primaryCare: { catalunyaSpendingPerCapitaEur: number | null } | null;
+      };
       waitingLists: { url: string };
     };
     expect(report.abs?.code).toBe('054');
     expect(report.population?.year).toBe(2026);
     expect(report.primaryCare?.year).toBe(2022);
+    expect(report.nearestResources.hospital?.id).toBe('fx-hosp-bcn-1');
+    expect(report.benchmarks.population?.absCount).toBe(3);
+    expect(report.benchmarks.primaryCare?.catalunyaSpendingPerCapitaEur).toBe(197.78);
     expect(report.waitingLists.url).toContain('llistes-espera');
     expect(JSON.stringify(report)).not.toContain('titular');
 

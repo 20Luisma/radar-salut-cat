@@ -28,10 +28,16 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     expect(hasLeaflet).toBe(true);
 
     // Initial radiografia (Barcelona - Eixample Dreta, ABS 054).
+    await expect(page.locator('#card-quick-access')).toContainText('CAP Roger de Flor');
+    await expect(page.locator('#card-quick-access')).toContainText('CUAP Dos de Maig');
+    await expect(page.locator('#card-quick-access')).toContainText('Hospital de la Santa Creu i Sant Pau');
+    await expect(page.locator('#btn-share')).toBeVisible();
     await expect(page.locator('#card-abs')).toContainText('Barcelona - Eixample Dreta');
     await expect(page.locator('#card-abs')).toContainText('054');
     await expect(page.locator('#card-abs')).toContainText('2026');
+    await expect(page.locator('#card-abs')).toContainText('CAT');
     await expect(page.locator('#card-primary-care')).toContainText('2022');
+    await expect(page.locator('#card-primary-care')).toContainText('CAT');
     await expect(page.locator('#card-facilities')).toContainText('CAP Roger de Flor');
     await expect(page.locator('#card-waiting-lists a')).toHaveAttribute('href', /llistes-espera/);
 
@@ -70,5 +76,18 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     // Zero runtime or CSP errors.
     expect(pageErrors).toEqual([]);
     expect(cspErrors).toEqual([]);
+  });
+
+  test('supports shareable deep-link query params without runtime or CSP errors', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/?lat=41.9818&lng=2.8237&radius=5000&lang=es');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.locator('#radius-select')).toHaveValue('5000');
+    await expect(page.locator('#card-abs')).toContainText('Girona - Centre');
+    await expect(page.locator('#card-abs')).toContainText('121');
+    await expect(page.locator('#card-quick-access')).toContainText('CAP Güell');
+    expect(pageErrors).toEqual([]);
   });
 });

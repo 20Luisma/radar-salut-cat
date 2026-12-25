@@ -209,6 +209,23 @@ export const FIXTURE_FACILITIES: readonly HealthFacility[] = [
   }
 ];
 
+/** Official verified Catalunya 2022 Central de Resultats aggregate benchmark. */
+export const FIXTURE_PRIMARY_CARE_CATALUNYA: PrimaryCareSummary = {
+  absCode: 'CAT',
+  year: 2022,
+  spendingPerCapitaEur: 197.78,
+  indicators: [
+    { code: 'APDG00101', name: 'Població assignada', year: 2022, unit: 'Persones', value: 7653253 },
+    { code: 'APDG00401', name: 'Despesa contractació', year: 2022, unit: '€', value: 1513692528.23 },
+    { code: 'APDG00601', name: 'Visites presencials', year: 2022, unit: '%', value: 58.48, numerator: 35063014, denominator: 59958850 },
+    { code: 'APDG00701', name: 'Població assignada i atesa', year: 2022, unit: '%', value: 82.3, numerator: 6374858, denominator: 7745527 },
+    { code: 'APEE00101', name: 'Cobertura vacunal infantil', year: 2022, unit: '%', value: 90.41, numerator: 9582069, denominator: 10598396 },
+    { code: 'APEE00103', name: 'Cobertura vacunal grip 60+', year: 2022, unit: '%', value: 33.81, numerator: 2206476, denominator: 6525026 },
+    { code: 'APEE00202', name: 'Bon control diabetis tipus 2', year: 2022, unit: '%', value: 67.29, numerator: 2845666, denominator: 4229142 },
+    { code: 'APAD00201', name: 'Pacients polimedicats (>10)', year: 2022, unit: '%', value: 3.91, numerator: 299537, denominator: 7653253 }
+  ]
+};
+
 /** Realistic offline DEA devices (strictly excluding any `titular` field). */
 export const FIXTURE_DEA_DEVICES: readonly DeaDevice[] = [
   {

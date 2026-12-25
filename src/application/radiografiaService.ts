@@ -1,3 +1,8 @@
+import {
+  computePopulationBenchmark,
+  computePrimaryCareBenchmark,
+  findNearestHealthResources
+} from '../domain/benchmarks.js';
 import { boundingBoxForRadius, filterAndSortByDistance, findAbsForPoint } from '../domain/geo.js';
 import type {
   AbsArea,
@@ -7,6 +12,9 @@ import type {
   GeoPoint,
   HealthFacility,
   HealthFacilityCategory,
+  NearestHealthResources,
+  PopulationBenchmark,
+  PrimaryCareBenchmark,
   PrimaryCareSummary,
   RepositoryResult
 } from '../domain/types.js';
@@ -68,6 +76,11 @@ export interface RadiografiaReport {
     total: number;
     nearestMeters: number | null;
     items: Array<DeaDevice & { distanceMeters: number }>;
+  };
+  nearestResources: NearestHealthResources;
+  benchmarks: {
+    population: PopulationBenchmark | null;
+    primaryCare: PrimaryCareBenchmark | null;
   };
   waitingLists: typeof WAITING_LISTS_OFFICIAL_LINK;
   sources: Record<'abs' | 'population' | 'primaryCare' | 'facilities' | 'dea', SourceHealthEntry>;
@@ -193,11 +206,12 @@ export class RadiografiaService {
     const center: GeoPoint = { lat, lng };
     const bbox = boundingBoxForRadius(center, radiusMeters);
 
-    const [absSettled, popSettled, facSettled, deaSettled] = await Promise.allSettled([
+    const [absSettled, popSettled, facSettled, deaSettled, catPcSettled] = await Promise.allSettled([
       this.repo.getAbsAreas(),
       this.repo.getAbsPopulationMap(),
       this.repo.getHealthFacilities(),
-      this.repo.getDeaInBoundingBox(bbox)
+      this.repo.getDeaInBoundingBox(bbox),
+      this.repo.getPrimaryCareCatalunyaBenchmark()
     ]);
 
     const areas =
@@ -208,6 +222,8 @@ export class RadiografiaService {
       facSettled.status === 'fulfilled' && facSettled.value.ok ? facSettled.value.data : [];
     const bboxDeas =
       deaSettled.status === 'fulfilled' && deaSettled.value.ok ? deaSettled.value.data : [];
+    const catPrimaryCare =
+      catPcSettled.status === 'fulfilled' && catPcSettled.value.ok ? catPcSettled.value.data : null;
 
     const abs = findAbsForPoint(center, areas);
     const population =
@@ -240,6 +256,11 @@ export class RadiografiaService {
     }
 
     const nearbyDeaAll = filterAndSortByDistance(bboxDeas, center, radiusMeters);
+    const nearestResources = findNearestHealthResources(allFacilities, center);
+    const benchmarks = {
+      population: computePopulationBenchmark(popMap, population),
+      primaryCare: computePrimaryCareBenchmark(primaryCare, catPrimaryCare)
+    };
 
     return {
       query: { lat, lng, radiusMeters },
@@ -257,6 +278,8 @@ export class RadiografiaService {
         nearestMeters: nearbyDeaAll[0]?.distanceMeters ?? null,
         items: nearbyDeaAll.slice(0, MAX_DEA_RETURNED)
       },
+      nearestResources,
+      benchmarks,
       waitingLists: WAITING_LISTS_OFFICIAL_LINK,
       sources: {
         abs: toSourceEntry(
