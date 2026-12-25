@@ -29,7 +29,7 @@ Public, open-source, zero-cost web application (**no mandatory accounts, no paid
 - **Built-in citizen & clinical guide:** balanced left column explaining practical value for residents and clinicians, percentile/badge legend, official quick contacts (`061`, `112`, and *La Meva Salut*), waiting-lists link, and source attribution.
 - **Official data overview:**
   - Registered ABS population (`ftq4-h9vk`, updated through 2026) and `% >= 65` years.
-  - Central de Resultats primary-care indicators (`tt92-bngg`, latest published year 2022) with exact `n/d` aggregation and per-capita spending (`€/inhab.`).
+  - Central de Resultats primary-care indicators (`tt92-bngg`, latest published year 2022) with exact `n/d` and `n/d2` aggregation: annual per-assigned-resident AP contract spending (`€/year`), pharmacy & real cost (`APEI`), clinical quality & ESSENCIAL prescribing (`APEE`/`APAD`: benzodiazepines, antibiotics, hypertension, diabetes, polymedication), and digital health (`APTI`: *eConsulta* and *La Meva Salut*), benchmarked against Catalonia averages.
   - Nearby healthcare facilities (`8gmd-gz7i`) with category counts, distances, and schedules.
   - Nearby DEA defibrillators (`wpud-ukyg`) with personal holder names excluded.
   - Direct link to the official **CatSalut waiting-lists portal**.

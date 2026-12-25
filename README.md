@@ -29,7 +29,7 @@ Aplicación web pública, open-source y gratuita (**0 cuentas obligatorias, 0 cl
 - **Guía ciudadana y clínica integrada:** columna izquierda equilibrada con explicación para ciudadanía y profesionales sanitarios, leyenda de percentiles/badges, accesos rápidos oficiales (`061`, `112` y *La Meva Salut*), enlace a listas de espera y atribución de fuentes.
 - **Radiografía con datos oficiales:**
   - Población registrada del ABS (`ftq4-h9vk`, serie actualizada a 2026) y `% >= 65` años.
-  - Indicadores de la Central de Resultats (`tt92-bngg`, último año publicado 2022) con agregación exacta `n/d` y gasto de contratación por habitante (`€/hab`).
+  - Indicadores de la Central de Resultats (`tt92-bngg`, último año publicado 2022) con agregación exacta `n/d` y `n/d2`: gasto anual de contratación AP por habitante asignado (`€/año`), farmacia y coste real (`APEI`), calidad clínica y proyecto ESSENCIAL (`APEE`/`APAD`: benzodiazepinas, antibióticos, hipertensión, diabetes y polimedicación) y salud digital (`APTI`: *eConsulta* y *La Meva Salut*), comparados frente a la media de Catalunya.
   - Centros sanitarios cercanos (`8gmd-gz7i`) con conteo por categoría, distancia y horarios.
   - Desfibriladores DEA cercanos (`wpud-ukyg`) sin datos personales.
   - Enlace directo al portal oficial de **Llistes d'espera del CatSalut**.

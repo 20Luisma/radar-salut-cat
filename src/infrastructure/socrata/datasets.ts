@@ -19,7 +19,15 @@ export const PRIMARY_CARE_INDICATOR_CODES: readonly PrimaryCareIndicatorCode[] =
   'APEE00101',
   'APEE00103',
   'APEE00202',
-  'APAD00201'
+  'APEE00401',
+  'APAD00201',
+  'APAD00301',
+  'APAD00401',
+  'APEI00101',
+  'APEI00201',
+  'APEI00301',
+  'APTI00101',
+  'APTI00201'
 ];
 
 const HOUR_MS = 60 * 60 * 1000;

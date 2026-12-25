@@ -239,12 +239,12 @@ export class SalutDataRepository implements SalutRepository {
         attribution
       };
     }
-    const cacheKey = `primary_care_abs_${normalized}_v1`;
+    const cacheKey = `primary_care_abs_${normalized}_v2`;
     return this.fetchWithCache(cacheKey, CACHE_TTL_MS.PRIMARY_CARE, attribution, async () => {
       const safeCode = escapeSoqlLiteral(normalized);
       const rows = await this.client.query(DATASET_IDS.PRIMARY_CARE, {
         select: 'any,codi_indicador,indicador,nom_variable,unitats,sum(valor) as sum_valor',
-        where: `codi_abs_c='${safeCode}' AND nom_variable in('n','d','ind_0') AND codi_indicador in(${INDICATOR_IN_CLAUSE})`,
+        where: `codi_abs_c='${safeCode}' AND nom_variable in('n','d','d2','ind_0') AND codi_indicador in(${INDICATOR_IN_CLAUSE})`,
         group: 'any,codi_indicador,indicador,nom_variable,unitats',
         order: 'any DESC',
         limit: 200
@@ -268,13 +268,13 @@ export class SalutDataRepository implements SalutRepository {
       };
     }
     return this.fetchWithCache(
-      'primary_care_catalunya_benchmark_v1',
+      'primary_care_catalunya_benchmark_v2',
       CACHE_TTL_MS.ABS_AREAS,
       attribution,
       async () => {
         const rows = await this.client.query(DATASET_IDS.PRIMARY_CARE, {
           select: 'any,codi_indicador,nom_variable,sum(valor) as sum_valor',
-          where: `any='2022' AND nom_variable in('n','d','ind_0') AND codi_indicador in(${INDICATOR_IN_CLAUSE})`,
+          where: `any='2022' AND nom_variable in('n','d','d2','ind_0') AND codi_indicador in(${INDICATOR_IN_CLAUSE})`,
           group: 'any,codi_indicador,nom_variable',
           limit: 100
         });

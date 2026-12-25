@@ -29,8 +29,19 @@ const PERCENT_INDICATOR_CODES = new Set<PrimaryCareIndicatorCode>([
   'APEE00101',
   'APEE00103',
   'APEE00202',
-  'APAD00201'
+  'APEE00401',
+  'APAD00201',
+  'APAD00301',
+  'APAD00401',
+  'APTI00101',
+  'APTI00201'
 ]);
+
+const RATIO_INDICATOR_UNITS: Partial<Record<PrimaryCareIndicatorCode, PrimaryCareUnit>> = {
+  APEI00101: '€',
+  APEI00201: 'Receptes',
+  APEI00301: '€'
+};
 
 const ADDITIVE_INDICATOR_UNITS: Partial<Record<PrimaryCareIndicatorCode, PrimaryCareUnit>> = {
   APDG00101: 'Persones',
@@ -39,6 +50,7 @@ const ADDITIVE_INDICATOR_UNITS: Partial<Record<PrimaryCareIndicatorCode, Primary
 
 const ALL_INDICATOR_CODES = new Set<string>([
   ...PERCENT_INDICATOR_CODES,
+  ...Object.keys(RATIO_INDICATOR_UNITS),
   ...Object.keys(ADDITIVE_INDICATOR_UNITS)
 ]);
 
@@ -151,7 +163,7 @@ export function aggregatePrimaryCareIndicators(
     if (entry.variable === 'n') {
       acc.n += entry.value;
       acc.hasN = true;
-    } else if (entry.variable === 'd') {
+    } else if (entry.variable === 'd' || entry.variable === 'd2') {
       acc.d += entry.value;
     } else if (entry.variable === 'ind_0') {
       acc.ind0 += entry.value;
@@ -162,6 +174,7 @@ export function aggregatePrimaryCareIndicators(
 
   const indicators: PrimaryCareIndicator[] = [];
   for (const [code, acc] of buckets.entries()) {
+    const ratioUnit = RATIO_INDICATOR_UNITS[code];
     const additiveUnit = ADDITIVE_INDICATOR_UNITS[code];
     if (PERCENT_INDICATOR_CODES.has(code) && acc.hasN && acc.d > 0) {
       indicators.push({
@@ -170,6 +183,16 @@ export function aggregatePrimaryCareIndicators(
         year: latestYear,
         unit: '%',
         value: round2((acc.n / acc.d) * 100),
+        numerator: round2(acc.n),
+        denominator: round2(acc.d)
+      });
+    } else if (ratioUnit !== undefined && acc.hasN && acc.d > 0) {
+      indicators.push({
+        code,
+        name: acc.name,
+        year: latestYear,
+        unit: ratioUnit,
+        value: round2(acc.n / acc.d),
         numerator: round2(acc.n),
         denominator: round2(acc.d)
       });

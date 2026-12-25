@@ -1,11 +1,27 @@
 import { t } from './i18n.js';
 import { clearNode, el, formatMeters, formatNumber, makeStatBox, noTranslate } from './renderers.js';
 
-function makeDeltaPill(delta, unit, lang, lowerIsBetter = false) {
+const LOWER_IS_BETTER = new Set(['APAD00201', 'APAD00301', 'APAD00401']);
+const ACTIVITY_CODES = ['APDG00101', 'APDG00601', 'APDG00701'];
+const CLINICAL_CODES = [
+  'APEE00101',
+  'APEE00103',
+  'APEE00202',
+  'APEE00401',
+  'APAD00201',
+  'APAD00301',
+  'APAD00401'
+];
+const DIGITAL_CODES = ['APTI00101', 'APTI00201'];
+
+function makeDeltaPill(delta, unit, lang, tone = 'standard') {
   const sign = delta > 0 ? '+' : '';
-  const isPositive = lowerIsBetter ? delta < 0 : delta > 0;
-  const isNegative = lowerIsBetter ? delta > 0 : delta < 0;
-  const cls = isPositive ? 'is-high' : isNegative ? 'is-low' : '';
+  let cls = '';
+  if (tone === 'inverse') {
+    cls = delta < 0 ? 'is-high' : delta > 0 ? 'is-low' : '';
+  } else if (tone === 'standard') {
+    cls = delta > 0 ? 'is-high' : delta < 0 ? 'is-low' : '';
+  }
   return el('span', `delta-pill ${cls}`, `${sign}${formatNumber(delta, lang)} ${unit}`);
 }
 
@@ -19,6 +35,78 @@ function makeQaTile(className, label, name, metaLines, isProperNoun = false) {
     if (line) tile.appendChild(el('span', 'qa-meta', line));
   }
   return tile;
+}
+
+function renderPharmacyGrid(container, byCode, pcBench, year, lang) {
+  const entries = [
+    { code: 'APEI00101', unit: t(lang, 'spendingUnit') },
+    { code: 'APEI00201', unit: t(lang, 'pharmacyRecipesUnit') },
+    { code: 'APEI00301', unit: t(lang, 'pharmacyCostUnit') }
+  ].filter((item) => byCode.has(item.code));
+  if (entries.length === 0) return;
+
+  container.appendChild(el('h4', 'kpi-group-title', t(lang, 'pcGroupPharmacy', { year })));
+  const grid = el('div', 'stat-grid');
+  for (const item of entries) {
+    const ind = byCode.get(item.code);
+    const box = makeStatBox(
+      t(lang, `ind_${item.code}`),
+      `${formatNumber(ind.value, lang)} ${item.unit}`
+    );
+    const bench = pcBench?.byIndicator?.[item.code] || null;
+    if (bench) {
+      const line = el('div', 'bench-line');
+      line.appendChild(
+        el(
+          'span',
+          '',
+          t(lang, 'catAvgSimple', { avg: `${formatNumber(bench.catalunyaValue, lang)} ${item.unit}` })
+        )
+      );
+      if (bench.deltaPercent !== null) {
+        line.appendChild(makeDeltaPill(bench.deltaPercent, '%', lang, 'neutral'));
+      }
+      box.appendChild(line);
+    }
+    grid.appendChild(box);
+  }
+  container.appendChild(grid);
+}
+
+function renderKpiGroup(container, title, codes, byCode, pcBench, lang) {
+  const items = codes.map((code) => byCode.get(code)).filter(Boolean);
+  if (items.length === 0) return;
+
+  container.appendChild(el('h4', 'kpi-group-title', title));
+  const list = el('ul', 'kpi-list');
+  for (const ind of items) {
+    const item = el('li');
+    const head = el('div', 'kpi-item-head');
+    head.appendChild(el('span', '', t(lang, `ind_${ind.code}`) || ind.name));
+    const unitLabel = ind.unit === '%' ? '%' : ind.unit;
+    head.appendChild(el('strong', '', `${formatNumber(ind.value, lang)} ${unitLabel}`));
+    item.appendChild(head);
+
+    if (ind.unit === '%') {
+      const meter = el('progress', 'kpi-meter');
+      meter.max = 100;
+      meter.value = Math.max(0, Math.min(100, ind.value));
+      item.appendChild(meter);
+    }
+
+    const indBench = pcBench?.byIndicator?.[ind.code] || null;
+    if (indBench && ind.unit === '%') {
+      const benchLine = el('div', 'bench-line');
+      benchLine.appendChild(
+        el('span', '', t(lang, 'catAvgKpi', { avg: formatNumber(indBench.catalunyaValue, lang) }))
+      );
+      const tone = LOWER_IS_BETTER.has(ind.code) ? 'inverse' : 'standard';
+      benchLine.appendChild(makeDeltaPill(indBench.deltaValue, 'pts', lang, tone));
+      item.appendChild(benchLine);
+    }
+    list.appendChild(item);
+  }
+  container.appendChild(list);
 }
 
 /** Renders the top "nearest essential care" 2x2 summary card. */
@@ -75,7 +163,7 @@ export function renderQuickAccessCard(container, report, lang) {
   container.appendChild(grid);
 }
 
-/** Renders Central de Resultats primary-care KPIs with official Catalunya benchmarks. */
+/** Renders Central de Resultats primary-care KPIs grouped with official Catalunya benchmarks. */
 export function renderPrimaryCareCard(container, report, lang) {
   clearNode(container);
   container.appendChild(el('h3', '', t(lang, 'primaryCareHeading')));
@@ -110,35 +198,9 @@ export function renderPrimaryCareCard(container, report, lang) {
     container.appendChild(grid);
   }
 
-  const list = el('ul', 'kpi-list');
-  for (const ind of report.primaryCare.indicators) {
-    if (ind.code === 'APDG00401') continue;
-    const item = el('li');
-    const head = el('div', 'kpi-item-head');
-    head.appendChild(el('span', '', t(lang, `ind_${ind.code}`) || ind.name));
-    const unitLabel = ind.unit === '%' ? '%' : ind.unit;
-    head.appendChild(el('strong', '', `${formatNumber(ind.value, lang)} ${unitLabel}`));
-    item.appendChild(head);
-
-    if (ind.unit === '%') {
-      const meter = el('progress', 'kpi-meter');
-      meter.max = 100;
-      meter.value = Math.max(0, Math.min(100, ind.value));
-      item.appendChild(meter);
-    }
-
-    const indBench = pcBench?.byIndicator?.[ind.code] || null;
-    if (indBench && ind.unit === '%') {
-      const benchLine = el('div', 'bench-line');
-      benchLine.appendChild(
-        el('span', '', t(lang, 'catAvgKpi', { avg: formatNumber(indBench.catalunyaValue, lang) }))
-      );
-      benchLine.appendChild(
-        makeDeltaPill(indBench.deltaValue, 'pts', lang, ind.code === 'APAD00201')
-      );
-      item.appendChild(benchLine);
-    }
-    list.appendChild(item);
-  }
-  container.appendChild(list);
+  const byCode = new Map(report.primaryCare.indicators.map((ind) => [ind.code, ind]));
+  renderPharmacyGrid(container, byCode, pcBench, report.primaryCare.year, lang);
+  renderKpiGroup(container, t(lang, 'pcGroupActivity'), ACTIVITY_CODES, byCode, pcBench, lang);
+  renderKpiGroup(container, t(lang, 'pcGroupClinical'), CLINICAL_CODES, byCode, pcBench, lang);
+  renderKpiGroup(container, t(lang, 'pcGroupDigital'), DIGITAL_CODES, byCode, pcBench, lang);
 }
