@@ -1,8 +1,16 @@
 import http, { type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { LocationSearchService } from '../../application/locationSearch.js';
+import { RadiografiaService } from '../../application/radiografiaService.js';
+import { JsonDiskCache } from '../../infrastructure/cache/jsonCache.js';
 import type { AppConfig } from '../../infrastructure/config.js';
 import type { ErrorLogger } from '../../infrastructure/logger.js';
+import { SalutDataRepository } from '../../infrastructure/socrata/salutRepository.js';
+import { SocrataClient } from '../../infrastructure/socrata/socrataClient.js';
+import { handleMcpRequest } from '../mcp/mcpHandler.js';
+import { handleApiRequest, sendJson } from './apiRouter.js';
+import { IpRateLimiter } from './rateLimiter.js';
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -10,6 +18,7 @@ const MIME_TYPES: Record<string, string> = {
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
   '.txt': 'text/plain; charset=utf-8'
 };
 
@@ -20,6 +29,20 @@ export interface HttpServerDeps {
   config: AppConfig;
   logger: ErrorLogger;
   publicDir: string;
+  radiografiaService?: RadiografiaService;
+  searchService?: LocationSearchService;
+  rateLimiter?: IpRateLimiter;
+  mcpRateLimiter?: IpRateLimiter;
+}
+
+interface ResolvedServerDeps {
+  config: AppConfig;
+  logger: ErrorLogger;
+  publicDir: string;
+  radiografiaService: RadiografiaService;
+  searchService: LocationSearchService;
+  rateLimiter: IpRateLimiter;
+  mcpRateLimiter: IpRateLimiter;
 }
 
 function applySecurityHeaders(res: ServerResponse): void {
@@ -30,50 +53,76 @@ function applySecurityHeaders(res: ServerResponse): void {
 }
 
 function resolvePublicFile(publicDir: string, pathname: string): string | null {
-  if (pathname.includes('\0')) {
-    return null;
-  }
+  if (pathname.includes('\0')) return null;
   const rel = pathname === '/' ? 'index.html' : pathname;
   const normalized = path.posix.normalize(rel).replace(/^\/+/, '');
   const segments = normalized.split('/').filter(Boolean);
-  if (segments.some((seg) => seg === '..' || seg.startsWith('.'))) {
-    return null;
-  }
+  if (segments.some((seg) => seg === '..' || seg.startsWith('.'))) return null;
   const resolvedRoot = path.resolve(publicDir);
   const target = path.resolve(resolvedRoot, ...segments);
-  if (target !== resolvedRoot && !target.startsWith(`${resolvedRoot}${path.sep}`)) {
-    return null;
-  }
+  if (target !== resolvedRoot && !target.startsWith(`${resolvedRoot}${path.sep}`)) return null;
   return target;
 }
 
-function sendJson(res: ServerResponse, statusCode: number, payload: Record<string, unknown>): void {
-  res.statusCode = statusCode;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
-  res.end(JSON.stringify(payload));
+function buildResolvedDeps(deps: HttpServerDeps): ResolvedServerDeps {
+  const needsDefaultRepo = !deps.radiografiaService || !deps.searchService;
+  let radiografiaService = deps.radiografiaService;
+  let searchService = deps.searchService;
+
+  if (needsDefaultRepo) {
+    const cache = new JsonDiskCache(deps.config.cacheDir);
+    const client = new SocrataClient({ timeoutMs: deps.config.fetchTimeoutMs });
+    const repo = new SalutDataRepository({ config: deps.config, cache, client, logger: deps.logger });
+    radiografiaService ??= new RadiografiaService(repo);
+    searchService ??= new LocationSearchService({
+      repo,
+      cache,
+      config: deps.config,
+      logger: deps.logger
+    });
+  }
+
+  return {
+    config: deps.config,
+    logger: deps.logger,
+    publicDir: deps.publicDir,
+    radiografiaService: radiografiaService as RadiografiaService,
+    searchService: searchService as LocationSearchService,
+    rateLimiter:
+      deps.rateLimiter ??
+      new IpRateLimiter({
+        windowMs: 60_000,
+        maxRequests: deps.config.rateLimitMaxPerMinute
+      }),
+    mcpRateLimiter:
+      deps.mcpRateLimiter ??
+      new IpRateLimiter({
+        windowMs: 60_000,
+        maxRequests: Math.max(10, Math.floor(deps.config.rateLimitMaxPerMinute / 2))
+      })
+  };
 }
 
 async function handleRequest(
   req: IncomingMessage,
   res: ServerResponse,
-  deps: HttpServerDeps
+  deps: ResolvedServerDeps
 ): Promise<void> {
   applySecurityHeaders(res);
+  const parsed = new URL(req.url ?? '/', 'http://127.0.0.1');
+
+  if (parsed.pathname === '/mcp') {
+    await handleMcpRequest(req, res, deps);
+    return;
+  }
+
   const method = req.method ?? 'GET';
   if (method !== 'GET' && method !== 'HEAD') {
     sendJson(res, 405, { error: 'method_not_allowed' });
     return;
   }
 
-  const parsed = new URL(req.url ?? '/', 'http://127.0.0.1');
-  if (parsed.pathname === '/api/health') {
-    sendJson(res, 200, {
-      status: 'ok',
-      service: 'radar-salut-cat',
-      mode: deps.config.offlineFixtures ? 'fixtures' : 'live',
-      timestamp: new Date().toISOString()
-    });
+  if (await handleApiRequest(req, res, parsed, deps)) {
     return;
   }
 
@@ -90,8 +139,7 @@ async function handleRequest(
           res.end();
           return;
         }
-        const content = await readFile(filePath);
-        res.end(content);
+        res.end(await readFile(filePath));
         return;
       }
     } catch {
@@ -104,11 +152,12 @@ async function handleRequest(
   res.end('404 — Recurso no encontrado');
 }
 
-/** Creates the native Node HTTP server with strict security headers and safe static serving. */
+/** Creates the native Node HTTP server with strict security headers, REST API, MCP and static serving. */
 export function createHttpServer(deps: HttpServerDeps): http.Server {
+  const resolved = buildResolvedDeps(deps);
   return http.createServer((req, res) => {
-    void handleRequest(req, res, deps).catch((err) => {
-      deps.logger.error('http_request_error', err);
+    void handleRequest(req, res, resolved).catch((err) => {
+      resolved.logger.error('http_request_error', err);
       if (!res.headersSent) {
         sendJson(res, 500, { error: 'internal_error' });
       }
