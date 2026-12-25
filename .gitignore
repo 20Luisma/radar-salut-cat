@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+storage/.cache/
+storage/logs/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.log

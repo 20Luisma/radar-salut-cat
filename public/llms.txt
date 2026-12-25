@@ -1,0 +1,23 @@
+# Radar Salut CAT
+
+> Public, open-source, zero-cost web application and upcoming Model Context Protocol (MCP) server providing an objective territorial health-services overview across Catalonia (Català / Español), powered exclusively by official public datasets from Generalitat de Catalunya / Departament de Salut / CatSalut (CC BY 4.0) with zero paid API keys and zero user tracking.
+
+- Source Code (MIT): https://github.com/20Luisma/radar-salut-cat
+- Planned Public URL: https://salut.creawebes.com
+
+## Public HTTP API Endpoints
+
+- `GET /api/health` — Service status and runtime mode (`live` or `fixtures`).
+- `GET /llms.txt` — Machine-readable summary for AI agents and search engines.
+
+## Planned Official Data Sources (Catalonia)
+
+- Central de Resultats — Atenció Primària (`tt92-bngg`): https://analisi.transparenciacatalunya.cat/d/tt92-bngg
+- Àrees Bàsiques de Salut (`tqzv-uu8e`): https://analisi.transparenciacatalunya.cat/d/tqzv-uu8e
+- Població per Àrea Bàsica de Salut (`ftq4-h9vk`): https://analisi.transparenciacatalunya.cat/d/ftq4-h9vk
+- Equipaments de Catalunya (`8gmd-gz7i`): https://analisi.transparenciacatalunya.cat/d/8gmd-gz7i
+- Registre de desfibril·ladors DEA (`wpud-ukyg`): https://analisi.transparenciacatalunya.cat/d/wpud-ukyg
+
+## Disclaimer
+
+Radar Salut CAT is an independent, unofficial open-source project by CREAWEBES (MIT License). It does not provide medical advice, diagnoses, or clinical recommendations. All metrics are fetched automatically from official public portals; freshness and accuracy depend exclusively on each issuing authority.
