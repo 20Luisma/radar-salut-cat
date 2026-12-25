@@ -3,11 +3,24 @@
 # Radar Salut CAT
 
 [![CI](https://github.com/20Luisma/radar-salut-cat/actions/workflows/ci.yml/badge.svg)](https://github.com/20Luisma/radar-salut-cat/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live-salut.creawebes.com-0d5c63?logo=googlechrome&logoColor=white)](https://salut.creawebes.com)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-active%20v0.2.0-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers?search=radar-salut-cat)
+[![Code ITV](https://img.shields.io/badge/Code%20ITV%207%2F7-PASS-16a34a)](https://github.com/20Luisma/radar-salut-cat/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Open Data](https://img.shields.io/badge/Open%20Data-CC%20BY%204.0-0284c7)](https://analisi.transparenciacatalunya.cat)
 
 Public, open-source, zero-cost web application (**no mandatory accounts, no paid API keys**) providing an objective overview of **public primary-care indicators (CAP/ABS), healthcare facilities, and automated external defibrillators (AED/DEA) across Catalonia**, powered by official open data from **Transparència Catalunya / Departament de Salut / CatSalut** (CC BY 4.0).
 
 > **Live production:** [`https://salut.creawebes.com`](https://salut.creawebes.com) — REST API, stateless MCP server (`POST /mcp`), and bilingual web UI with locally served Leaflet (**ITV 7/7 `APTO`**).
+
+### Quick Access
+
+| Resource | Direct Link | Description |
+| --- | --- | --- |
+| **Web App (HTTPS)** | [salut.creawebes.com](https://salut.creawebes.com) | Bilingual interactive viewer (CA / ES) with local Leaflet map |
+| **Remote MCP Server** | [`https://salut.creawebes.com/mcp`](https://salut.creawebes.com/mcp) | `streamable-http` transport, read-only, CORS enabled |
+| **Official MCP Registry** | [`io.github.20Luisma/radar-salut-cat@0.2.0`](https://registry.modelcontextprotocol.io/v0.1/servers?search=radar-salut-cat) | `active` listing on `registry.modelcontextprotocol.io` |
+| **AI Agents Index** | [salut.creawebes.com/llms.txt](https://salut.creawebes.com/llms.txt) | Machine-readable summary of API routes and MCP tools |
 
 ## What the MVP includes
 
