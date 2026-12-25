@@ -7,7 +7,7 @@
 
 Public, open-source, zero-cost web application (**no mandatory accounts, no paid API keys**) providing an objective overview of **public primary-care indicators (CAP/ABS), healthcare facilities, and automated external defibrillators (AED/DEA) across Catalonia**, powered by official open data from **Transparència Catalunya / Departament de Salut / CatSalut** (CC BY 4.0).
 
-> **Current status:** Working MVP completed on `main` with **ITV 7/7 `APTO`**, REST API, stateless MCP server (`POST /mcp`), and bilingual web UI backed by locally served Leaflet. Public VPS deployment pending activation.
+> **Live production:** [`https://salut.creawebes.com`](https://salut.creawebes.com) — REST API, stateless MCP server (`POST /mcp`), and bilingual web UI with locally served Leaflet (**ITV 7/7 `APTO`**).
 
 ## What the MVP includes
 
@@ -92,6 +92,15 @@ npm run typecheck && npm run test:coverage && npm run build && npm run test:e2e 
 ```
 
 Environment variables are documented in [`.env.example`](.env.example).
+
+## Production deployment
+
+This repository includes [`bin/deploy.sh`](bin/deploy.sh) and generic templates under [`deploy/`](deploy/). Private server credentials live exclusively in a local gitignored `.env.deploy` file (`chmod 600`).
+
+```bash
+./bin/deploy.sh --dry-run
+./bin/deploy.sh
+```
 
 ## Legal & medical disclaimer
 

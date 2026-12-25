@@ -14,9 +14,9 @@
 - `npm run audit:deps` — `npm audit --audit-level=moderate` (objetivo 0 CVEs)
 - Gate obligatorio pre-push: `.githooks/pre-push` (`itv-calidad`) + `.github/workflows/ci.yml`.
 
-## Ejecución local y futuro despliegue
+## Ejecución local y despliegue
 - Local: `npm run build && npm start` -> `http://127.0.0.1:4190` (`/api/health` HTTP 200, `/llms.txt` HTTP 200).
-- Futuro VPS: `https://salut.creawebes.com` (pendiente de configurar tras cerrar el MVP; nunca desplegar sin aprobación explícita de Martín).
+- Producción VPS: `https://salut.creawebes.com` (PM2 en puerto interno `127.0.0.1:4190`, Nginx + Certbot HTTPS). Actualizaciones exclusivamente con `./bin/deploy.sh` (lee `.env.deploy` local `chmod 600`). Nunca desplegar sin aprobación explícita de Martín.
 
 ## Protocolo de Relevo Seguro (Handoff)
 1. Leer `MEMORY.md`, `AGENTS.md`, `.agents/AGENTS.md` y correr `git status`, `git log --oneline -5` y `git diff` antes de editar.
