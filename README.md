@@ -7,7 +7,7 @@
 
 Aplicación web pública, open-source y gratuita (**0 cuentas obligatorias, 0 claves de API de pago**) para consultar de forma objetiva los **indicadores públicos de atención primaria (CAP/ABS), recursos sanitarios y desfibriladores (DEA) en Catalunya**, cruzando datos oficiales de **Transparència Catalunya / Departament de Salut / CatSalut** (CC BY 4.0).
 
-> **Estado actual:** MVP funcional completado en `main` con verificación **ITV 7/7 `APTO`**, API REST, servidor MCP sin estado (`POST /mcp`) e interfaz web bilingüe con Leaflet local. Pendiente de activación en servidor público.
+> **Producción activa:** [`https://salut.creawebes.com`](https://salut.creawebes.com) — API REST, servidor MCP sin estado (`POST /mcp`) e interfaz web bilingüe con Leaflet local (**ITV 7/7 `APTO`**).
 
 ## Qué ofrece el MVP
 
@@ -92,6 +92,15 @@ npm run typecheck && npm run test:coverage && npm run build && npm run test:e2e 
 ```
 
 Variables de entorno documentadas en [`.env.example`](.env.example).
+
+## Despliegue en producción
+
+El repositorio incluye [`bin/deploy.sh`](bin/deploy.sh) y plantillas genéricas en [`deploy/`](deploy/). La configuración privada del servidor reside únicamente en `.env.deploy` local (excluido en `.gitignore`, permisos `600`).
+
+```bash
+./bin/deploy.sh --dry-run
+./bin/deploy.sh
+```
 
 ## Aviso legal y sanitario
 

@@ -3,7 +3,7 @@
 > Public, open-source, zero-cost web application and stateless Model Context Protocol (MCP) server providing an objective territorial health-services overview across Catalonia (Català / Español), powered exclusively by official public datasets from Generalitat de Catalunya / Departament de Salut / CatSalut (CC BY 4.0) with zero paid API keys and zero user tracking.
 
 - Source Code (MIT): https://github.com/20Luisma/radar-salut-cat
-- Planned Public URL: https://salut.creawebes.com
+- Public URL: https://salut.creawebes.com
 
 ## Public HTTP API Endpoints
 
