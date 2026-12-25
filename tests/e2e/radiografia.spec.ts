@@ -46,13 +46,18 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.locator('#report-heading')).toHaveText('Radiografía territorial');
     await expect(page.locator('#map-heading')).toHaveText('Mapa sanitario interactivo');
+    await expect(page.locator('#panel-utility')).toContainText('¿Para qué sirve Radar Salut CAT?');
+    await expect(page.locator('#panel-guide')).toContainText('061 Salut Respon');
+    await expect(page.locator('#panel-guide')).toContainText('112 Emergencias');
+    await expect(page.locator('#panel-guide a')).toHaveAttribute('href', /lamevasalut\.gencat\.cat/);
     const bodyTextEs = await page.locator('body').innerText();
-    expect(bodyTextEs).not.toMatch(/\b(buscá|hacé|podés|tenés|querés)\b/i);
+    expect(bodyTextEs).not.toMatch(/\b(buscá|hacé|podés|tenés|querés|tocá)\b/i);
 
     // Closed dropdown selector replaces free-text search input.
     await expect(page.locator('#search-input')).toHaveCount(0);
     await expect(page.locator('#region-select')).toBeVisible();
     await expect(page.locator('#location-select')).toBeVisible();
+    await expect(page.locator('#neighborhood-field')).toBeHidden();
     await expect(page.locator('#location-select option', { hasText: 'Girona - Centre' })).toHaveCount(1);
     const locationOptionsText = await page.locator('#location-select').innerText();
     expect(locationOptionsText).not.toContain('(ABS ');
@@ -60,6 +65,7 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     // Filter by health region Girona and select ABS Girona - Centre from dropdown.
     await page.locator('#region-select').selectOption('Girona');
     await page.locator('#location-select').selectOption('abs:121');
+    await expect(page.locator('#neighborhood-field')).toBeHidden();
     await expect(page.locator('#card-abs')).toContainText('Girona - Centre');
     await expect(page.locator('#card-abs')).toContainText('121');
     await expect(page.locator('#card-facilities')).toContainText('CAP Güell');
@@ -91,5 +97,68 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#card-abs')).toContainText('121');
     await expect(page.locator('#card-quick-access')).toContainText('CAP Güell');
     expect(pageErrors).toEqual([]);
+  });
+
+  test('groups multi-ABS municipalities into a single option and reveals neighborhood selector', async ({
+    page
+  }) => {
+    const requestedPoints: string[] = [];
+    await page.route('**/api/locations', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          count: 3,
+          regions: ['Barcelona Ciutat', 'Lleida'],
+          items: [
+            {
+              id: 'abs:016',
+              label: 'Barcelona — Barceloneta',
+              municipality: 'Barcelona',
+              neighborhood: 'Barceloneta',
+              kind: 'abs',
+              region: 'Barcelona Ciutat',
+              absCode: '016',
+              location: { lat: 41.379, lng: 2.189 }
+            },
+            {
+              id: 'abs:051',
+              label: 'Barcelona — Sanllehy',
+              municipality: 'Barcelona',
+              neighborhood: 'Sanllehy',
+              kind: 'abs',
+              region: 'Barcelona Ciutat',
+              absCode: '051',
+              location: { lat: 41.4176, lng: 2.1645 }
+            },
+            {
+              id: 'abs:001',
+              label: 'Agramunt',
+              municipality: 'Agramunt',
+              kind: 'abs',
+              region: 'Lleida',
+              absCode: '001',
+              location: { lat: 41.7875, lng: 1.0977 }
+            }
+          ]
+        })
+      });
+    });
+
+    page.on('request', (req) => {
+      if (req.url().includes('/api/radiografia?')) {
+        requestedPoints.push(req.url());
+      }
+    });
+
+    await page.goto('/');
+    await expect(page.locator('#location-select option', { hasText: 'Barcelona' })).toHaveCount(1);
+    await page.locator('#location-select').selectOption('group:Barcelona');
+    await expect(page.locator('#neighborhood-field')).toBeVisible();
+    await expect(page.locator('#neighborhood-select option', { hasText: 'Barceloneta' })).toHaveCount(1);
+    await expect(page.locator('#neighborhood-select option', { hasText: 'Sanllehy' })).toHaveCount(1);
+
+    await page.locator('#neighborhood-select').selectOption('abs:051');
+    await expect.poll(() => requestedPoints.some((url) => url.includes('lat=41.4176'))).toBe(true);
   });
 });

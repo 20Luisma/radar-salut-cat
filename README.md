@@ -12,7 +12,8 @@ Aplicación web pública, open-source y gratuita (**0 cuentas obligatorias, 0 cl
 ## Qué ofrece el MVP
 
 - **Mapa sanitario interactivo (Leaflet local + OpenStreetMap):** clic en cualquier punto de Catalunya, contorno oficial del Área Básica de Salud (ABS), radio configurable (`1 km`, `2 km`, `5 km`, `10 km`), capas filtrables (`CAP`, `CUAP / Continuada`, `Hospitals`, `DEA`) y popups seguros.
-- **Búsqueda territorial:** búsqueda local sin distinción de tildes ni mayúsculas (ABS, municipios y centros sanitarios) con respaldo opcional a Nominatim acotado a Catalunya, zonas rápidas y geolocalización opcional del navegador.
+- **Selector territorial en cascada:** desplegables cerrados de **Región sanitaria**, **Municipio** (cada ciudad con varias ABS aparece una sola vez) y **Barrio / CAP** condicional, junto con zonas rápidas, geolocalización opcional y enlaces compartibles (`?lat=&lng=&radius=&lang=`).
+- **Guía ciudadana y clínica integrada:** columna izquierda equilibrada con explicación para ciudadanía y profesionales sanitarios, leyenda de percentiles/badges, accesos rápidos oficiales (`061`, `112` y *La Meva Salut*), enlace a listas de espera y atribución de fuentes.
 - **Radiografía con datos oficiales:**
   - Población registrada del ABS (`ftq4-h9vk`, serie actualizada a 2026) y `% >= 65` años.
   - Indicadores de la Central de Resultats (`tt92-bngg`, último año publicado 2022) con agregación exacta `n/d` y gasto de contratación por habitante (`€/hab`).

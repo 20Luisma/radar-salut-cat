@@ -65,9 +65,16 @@
         </div>
 
         <div class="control-field control-location">
-          <label for="location-select" data-i18n="locationLabel">Municipi o ABS de Catalunya</label>
+          <label for="location-select" data-i18n="locationLabel">Municipi de Catalunya</label>
           <select id="location-select">
             <option value="" data-i18n="loadingLocations">Carregant municipis...</option>
+          </select>
+        </div>
+
+        <div id="neighborhood-field" class="control-field control-neighborhood" hidden>
+          <label for="neighborhood-select" data-i18n="neighborhoodLabel">Barri / CAP</label>
+          <select id="neighborhood-select">
+            <option value="" data-i18n="selectNeighborhoodPlaceholder">Selecciona un barri o CAP...</option>
           </select>
         </div>
 
@@ -118,43 +125,112 @@
     </section>
 
     <main id="main-content" class="workspace-grid">
-      <section class="map-panel" aria-labelledby="map-heading">
-        <div class="panel-header">
-          <h2 id="map-heading" data-i18n="mapHeading">Mapa sanitari interactiu</h2>
-          <p class="panel-hint" data-i18n="mapHint">
-            Fes clic en qualsevol punt de Catalunya per generar la radiografia territorial.
-          </p>
-        </div>
-        <div
-          id="map"
-          class="map-canvas"
-          role="region"
-          data-i18n-aria-label="mapAriaLabel"
-          aria-label="Mapa sanitari de Catalunya"
-        ></div>
-        <div class="layer-controls" role="group" data-i18n-aria-label="layersLabel" aria-label="Capes del mapa">
-          <label class="layer-toggle" for="layer-cap">
-            <input id="layer-cap" type="checkbox" checked />
-            <span class="swatch swatch-cap" aria-hidden="true"></span>
-            <span data-i18n="layerCap">CAP</span>
-          </label>
-          <label class="layer-toggle" for="layer-cuap">
-            <input id="layer-cuap" type="checkbox" checked />
-            <span class="swatch swatch-cuap" aria-hidden="true"></span>
-            <span data-i18n="layerCuap">CUAP / Continuada</span>
-          </label>
-          <label class="layer-toggle" for="layer-hospital">
-            <input id="layer-hospital" type="checkbox" checked />
-            <span class="swatch swatch-hospital" aria-hidden="true"></span>
-            <span data-i18n="layerHospital">Hospitals</span>
-          </label>
-          <label class="layer-toggle" for="layer-dea">
-            <input id="layer-dea" type="checkbox" checked />
-            <span class="swatch swatch-dea" aria-hidden="true"></span>
-            <span data-i18n="layerDea">DEA</span>
-          </label>
-        </div>
-      </section>
+      <div class="left-column">
+        <section class="map-panel" aria-labelledby="map-heading">
+          <div class="panel-header">
+            <h2 id="map-heading" data-i18n="mapHeading">Mapa sanitari interactiu</h2>
+            <p class="panel-hint" data-i18n="mapHint">
+              Fes clic en qualsevol punt de Catalunya per generar la radiografia territorial.
+            </p>
+          </div>
+          <div
+            id="map"
+            class="map-canvas"
+            role="region"
+            data-i18n-aria-label="mapAriaLabel"
+            aria-label="Mapa sanitari de Catalunya"
+          ></div>
+          <div class="layer-controls" role="group" data-i18n-aria-label="layersLabel" aria-label="Capes del mapa">
+            <label class="layer-toggle" for="layer-cap">
+              <input id="layer-cap" type="checkbox" checked />
+              <span class="swatch swatch-cap" aria-hidden="true"></span>
+              <span data-i18n="layerCap">CAP</span>
+            </label>
+            <label class="layer-toggle" for="layer-cuap">
+              <input id="layer-cuap" type="checkbox" checked />
+              <span class="swatch swatch-cuap" aria-hidden="true"></span>
+              <span data-i18n="layerCuap">CUAP / Continuada</span>
+            </label>
+            <label class="layer-toggle" for="layer-hospital">
+              <input id="layer-hospital" type="checkbox" checked />
+              <span class="swatch swatch-hospital" aria-hidden="true"></span>
+              <span data-i18n="layerHospital">Hospitals</span>
+            </label>
+            <label class="layer-toggle" for="layer-dea">
+              <input id="layer-dea" type="checkbox" checked />
+              <span class="swatch swatch-dea" aria-hidden="true"></span>
+              <span data-i18n="layerDea">DEA</span>
+            </label>
+          </div>
+        </section>
+
+        <section id="panel-utility" class="info-panel" aria-labelledby="utility-heading">
+          <h2 id="utility-heading" data-i18n="utilityHeading">Per a què serveix Radar Salut CAT?</h2>
+          <div class="audience-grid">
+            <article class="audience-card">
+              <h3 data-i18n="utilityCitizenTitle">Per a la ciutadania</h3>
+              <p data-i18n="utilityCitizenBody">
+                Troba en un clic el CAP, CUAP o atenció continuada, hospital i desfibril·lador (DEA) més propers amb telèfon, horaris i mapa, i compara el teu barri amb la mitjana de Catalunya.
+              </p>
+            </article>
+            <article class="audience-card">
+              <h3 data-i18n="utilityProTitle">Per a professionals i gestió</h3>
+              <p data-i18n="utilityProBody">
+                Creua demografia 2026 (% 65+ i percentil), indicadors de la Central de Resultats (despesa/hab., polimedicació, diabetis i vacunes) i cobertura territorial, amb enllaços compartibles i API/MCP oberts.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section id="panel-guide" class="info-panel" aria-labelledby="guide-heading">
+          <h2 id="guide-heading" data-i18n="guideHeading">Com llegir els indicadors i telèfons oficials</h2>
+          <ul class="guide-list">
+            <li>
+              <strong data-i18n="guideAbsTitle">Què és una ABS / EAP?</strong>
+              <span data-i18n="guideAbsBody">L’Àrea Bàsica de Salut (ABS) és la unitat territorial de referència del teu CAP i del seu Equip d’Atenció Primària (EAP).</span>
+            </li>
+            <li>
+              <strong data-i18n="guidePctTitle">Percentil CAT:</strong>
+              <span data-i18n="guidePctBody">Compara la zona amb la resta d’ABS de Catalunya (per exemple, P75 en 65+ indica una població més envellida que el 75 % del territori).</span>
+            </li>
+            <li>
+              <strong data-i18n="guideDeltaTitle">Etiquetes de comparativa:</strong>
+              <span data-i18n="guideDeltaBody">Mostren la diferència respecte a la mitjana catalana de referència (2022 en la Central de Resultats).</span>
+              <span class="legend-row">
+                <span class="delta-pill is-high" data-i18n="legendBetter">Per sobre / favorable</span>
+                <span class="delta-pill is-low" data-i18n="legendAttention">Per sota / més pressió</span>
+              </span>
+            </li>
+          </ul>
+          <div
+            class="quick-contacts"
+            role="region"
+            data-i18n-aria-label="contactsAriaLabel"
+            aria-label="Telèfons i portals oficials"
+          >
+            <div class="contact-chip">
+              <strong class="contact-code" data-i18n="contact061Label">061 Salut Respon</strong>
+              <span class="contact-meta" data-i18n="contact061Meta">Orientació sanitària 24 h</span>
+            </div>
+            <div class="contact-chip contact-emergency">
+              <strong class="contact-code" data-i18n="contact112Label">112 Emergències</strong>
+              <span class="contact-meta" data-i18n="contact112Meta">Urgències vitals 24 h</span>
+            </div>
+            <a
+              class="contact-chip contact-link"
+              href="https://lamevasalut.gencat.cat"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong class="contact-code" data-i18n="contactLmsLabel">La Meva Salut</strong>
+              <span class="contact-meta" data-i18n="contactLmsMeta">Cites, receptes i informes</span>
+            </a>
+          </div>
+        </section>
+
+        <div id="card-waiting-lists" class="info-panel data-card-panel"></div>
+        <div id="card-sources" class="info-panel data-card-panel"></div>
+      </div>
 
       <section
         id="report-panel"
@@ -172,8 +248,6 @@
         <div id="card-primary-care" class="data-card"></div>
         <div id="card-facilities" class="data-card"></div>
         <div id="card-dea" class="data-card"></div>
-        <div id="card-waiting-lists" class="data-card"></div>
-        <div id="card-sources" class="data-card"></div>
       </section>
     </main>
 

@@ -12,7 +12,8 @@ Public, open-source, zero-cost web application (**no mandatory accounts, no paid
 ## What the MVP includes
 
 - **Interactive health map (local Leaflet + OpenStreetMap):** click anywhere in Catalonia, official Basic Health Area (ABS) boundary polygon, configurable radius (`1 km`, `2 km`, `5 km`, `10 km`), toggleable layers (`CAP`, `CUAP / Continuing Care`, `Hospitals`, `DEA`), and safe popups.
-- **Territorial search:** accent- and case-insensitive local search (ABS, municipalities, and healthcare facilities) with optional throttled Nominatim fallback bounded to Catalonia, quick-access presets, and optional browser geolocation.
+- **Cascading territorial selector:** closed dropdowns for **Health Region**, **Municipality** (multi-ABS cities appear once), and conditional **Neighborhood / CAP**, alongside quick-access presets, optional browser geolocation, and shareable URLs (`?lat=&lng=&radius=&lang=`).
+- **Built-in citizen & clinical guide:** balanced left column explaining practical value for residents and clinicians, percentile/badge legend, official quick contacts (`061`, `112`, and *La Meva Salut*), waiting-lists link, and source attribution.
 - **Official data overview:**
   - Registered ABS population (`ftq4-h9vk`, updated through 2026) and `% >= 65` years.
   - Central de Resultats primary-care indicators (`tt92-bngg`, latest published year 2022) with exact `n/d` aggregation and per-capita spending (`€/inhab.`).

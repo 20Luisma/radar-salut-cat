@@ -181,6 +181,10 @@
   margin-top: 8px;
 }
 
+.stat-grid-abs {
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+}
+
 .stat-box {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);

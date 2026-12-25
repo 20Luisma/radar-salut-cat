@@ -171,7 +171,15 @@ h1 {
 }
 
 .control-location {
-  flex: 1 1 290px;
+  flex: 1 1 240px;
+}
+
+.control-neighborhood {
+  flex: 1 1 240px;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 .control-field label {
@@ -184,6 +192,7 @@ h1 {
 
 #region-select,
 #location-select,
+#neighborhood-select,
 #radius-select {
   padding: 9px 12px;
   border: 1px solid var(--border-strong);
@@ -194,7 +203,8 @@ h1 {
 }
 
 #region-select,
-#location-select {
+#location-select,
+#neighborhood-select {
   width: 100%;
 }
 
@@ -232,4 +242,115 @@ h1 {
 .preset-chip:hover,
 .btn-secondary:hover {
   transform: translateY(-1px);
+}
+
+.left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.info-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.info-panel h2,
+.data-card-panel h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.audience-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.audience-card {
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--brand-primary);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.audience-card h3 {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+}
+
+.audience-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.guide-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.guide-list strong {
+  color: var(--text-primary);
+  margin-right: 4px;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.quick-contacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.contact-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.contact-emergency {
+  border-left: 3px solid var(--layer-hospital);
+}
+
+.contact-link:hover {
+  border-color: var(--brand-primary);
+  background: var(--brand-soft);
+}
+
+.contact-code {
+  font-size: 0.86rem;
+}
+
+.contact-meta {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 720px) {
+  .audience-grid,
+  .quick-contacts {
+    grid-template-columns: 1fr;
+  }
 }
