@@ -209,6 +209,13 @@ export const FIXTURE_FACILITIES: readonly HealthFacility[] = [
   }
 ];
 
+/** Official-style EAP neighborhood display names for offline fixtures. */
+export const FIXTURE_ABS_DISPLAY_NAMES: Readonly<Record<string, string>> = {
+  '054': 'EAP Barcelona 7D - Eixample Dreta',
+  '121': 'EAP Girona - Centre',
+  '001': 'EAP Agramunt'
+};
+
 /** Official verified Catalunya 2022 Central de Resultats aggregate benchmark. */
 export const FIXTURE_PRIMARY_CARE_CATALUNYA: PrimaryCareSummary = {
   absCode: 'CAT',

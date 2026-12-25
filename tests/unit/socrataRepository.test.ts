@@ -71,6 +71,7 @@ describe('SalutDataRepository', () => {
     });
 
     expect((await repo.getAbsAreas()).ok).toBe(true);
+    expect((await repo.getAbsDisplayNames()).data?.['054']).toContain('Eixample');
     expect((await repo.getAbsPopulationMap()).ok).toBe(true);
     expect((await repo.getPrimaryCareByAbs('54')).data?.absCode).toBe('054');
     expect((await repo.getPrimaryCareByAbs('toString')).data).toBeNull();
@@ -240,6 +241,19 @@ describe('SalutDataRepository', () => {
     );
     const catBench = await repo.getPrimaryCareCatalunyaBenchmark();
     expect(catBench.ok && catBench.data?.spendingPerCapitaEur).toBe(200);
+
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify([
+          { codi_abs_c: '16', up_c: 'EAP Barcelona 1A - Barceloneta' },
+          { codi_abs_c: '110', abs_c: 'CORNELLÀ DE LLOBREGAT 3 - GAVARRA' }
+        ]),
+        { status: 200 }
+      )
+    );
+    const names = await repo.getAbsDisplayNames();
+    expect(names.ok && names.data['016']).toBe('EAP Barcelona 1A - Barceloneta');
+    expect(names.ok && names.data['110']).toBe('CORNELLÀ DE LLOBREGAT 3 - GAVARRA');
   });
 
   it('rejects non-empty unparseable ABS payloads instead of caching empty data', async () => {

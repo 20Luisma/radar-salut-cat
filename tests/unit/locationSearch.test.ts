@@ -27,6 +27,13 @@ function makeFakeRepo(): SalutRepository {
       stale: false,
       attribution: buildAttribution(DATASET_IDS.ABS_AREAS, 'ABS')
     }),
+    getAbsDisplayNames: async () => ({
+      ok: true,
+      data: {},
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.PRIMARY_CARE, 'EAP')
+    }),
     getAbsPopulationMap: async () => ({
       ok: true,
       data: {},

@@ -173,8 +173,7 @@ function populateLocationSelect() {
     : state.locations;
   let hasSelected = false;
   for (const item of filtered) {
-    const label = item.kind === 'abs' ? `${item.label} (ABS ${item.absCode})` : item.label;
-    addOption(refs.locationSelect, item.id, label);
+    addOption(refs.locationSelect, item.id, item.label);
     if (item.id === state.selectedLocationId) hasSelected = true;
   }
   refs.locationSelect.value = hasSelected ? state.selectedLocationId : '';

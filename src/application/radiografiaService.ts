@@ -20,7 +20,12 @@ import type {
 } from '../domain/types.js';
 import { DATASET_IDS, buildAttribution } from '../infrastructure/socrata/datasets.js';
 import type { SalutRepository } from '../infrastructure/socrata/salutRepository.js';
-import { buildSelectableLocations, type SelectableLocation } from './locationCatalog.js';
+import {
+  buildSelectableLocations,
+  humanizeAbsLabel,
+  isCrypticAbsName,
+  type SelectableLocation
+} from './locationCatalog.js';
 import { normalizeSearchText } from './locationSearch.js';
 
 export type { SelectableLocation };
@@ -187,15 +192,18 @@ export class RadiografiaService {
   }
 
   async listSelectableLocations(): Promise<{ items: SelectableLocation[]; regions: string[] }> {
-    const [absSettled, facSettled] = await Promise.allSettled([
+    const [absSettled, facSettled, namesSettled] = await Promise.allSettled([
       this.repo.getAbsAreas(),
-      this.repo.getHealthFacilities()
+      this.repo.getHealthFacilities(),
+      this.repo.getAbsDisplayNames()
     ]);
     const areas =
       absSettled.status === 'fulfilled' && absSettled.value.ok ? absSettled.value.data : [];
     const facilities =
       facSettled.status === 'fulfilled' && facSettled.value.ok ? facSettled.value.data : [];
-    return buildSelectableLocations(areas, facilities);
+    const displayNames =
+      namesSettled.status === 'fulfilled' && namesSettled.value.ok ? namesSettled.value.data : {};
+    return buildSelectableLocations(areas, facilities, displayNames);
   }
 
   async getRadiografia(
@@ -206,13 +214,15 @@ export class RadiografiaService {
     const center: GeoPoint = { lat, lng };
     const bbox = boundingBoxForRadius(center, radiusMeters);
 
-    const [absSettled, popSettled, facSettled, deaSettled, catPcSettled] = await Promise.allSettled([
-      this.repo.getAbsAreas(),
-      this.repo.getAbsPopulationMap(),
-      this.repo.getHealthFacilities(),
-      this.repo.getDeaInBoundingBox(bbox),
-      this.repo.getPrimaryCareCatalunyaBenchmark()
-    ]);
+    const [absSettled, popSettled, facSettled, deaSettled, catPcSettled, namesSettled] =
+      await Promise.allSettled([
+        this.repo.getAbsAreas(),
+        this.repo.getAbsPopulationMap(),
+        this.repo.getHealthFacilities(),
+        this.repo.getDeaInBoundingBox(bbox),
+        this.repo.getPrimaryCareCatalunyaBenchmark(),
+        this.repo.getAbsDisplayNames()
+      ]);
 
     const areas =
       absSettled.status === 'fulfilled' && absSettled.value.ok ? absSettled.value.data : [];
@@ -224,8 +234,16 @@ export class RadiografiaService {
       deaSettled.status === 'fulfilled' && deaSettled.value.ok ? deaSettled.value.data : [];
     const catPrimaryCare =
       catPcSettled.status === 'fulfilled' && catPcSettled.value.ok ? catPcSettled.value.data : null;
+    const displayNames =
+      namesSettled.status === 'fulfilled' && namesSettled.value.ok ? namesSettled.value.data : {};
 
-    const abs = findAbsForPoint(center, areas);
+    const rawAbs = findAbsForPoint(center, areas);
+    const eapDisplay =
+      rawAbs && Object.hasOwn(displayNames, rawAbs.code) ? displayNames[rawAbs.code] : undefined;
+    const abs =
+      rawAbs && isCrypticAbsName(rawAbs.name) && eapDisplay
+        ? { ...rawAbs, name: humanizeAbsLabel(rawAbs.name, [], eapDisplay) }
+        : rawAbs;
     const population =
       abs && Object.hasOwn(popMap, abs.code) ? (popMap[abs.code] ?? null) : null;
 
