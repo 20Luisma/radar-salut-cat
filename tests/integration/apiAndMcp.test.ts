@@ -124,12 +124,25 @@ describe('MCP endpoint (/mcp)', () => {
     expect(((await ping.json()) as { result: Record<string, unknown> }).result).toEqual({});
 
     const toolsRes = await postMcp(baseUrl, { jsonrpc: '2.0', id: 3, method: 'tools/list' });
-    const toolsJson = (await toolsRes.json()) as { result: { tools: Array<{ name: string }> } };
+    const toolsJson = (await toolsRes.json()) as {
+      result: {
+        tools: Array<{
+          name: string;
+          title?: string;
+          annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean };
+        }>;
+      };
+    };
     expect(toolsJson.result.tools.map((t) => t.name)).toEqual([
       'search_catalunya_health_location',
       'get_health_radiografia',
       'list_catalunya_abs'
     ]);
+    for (const tool of toolsJson.result.tools) {
+      expect(tool.title).toBeTruthy();
+      expect(tool.annotations?.readOnlyHint).toBe(true);
+      expect(tool.annotations?.destructiveHint).toBe(false);
+    }
 
     const callSearch = await postMcp(baseUrl, {
       jsonrpc: '2.0',
@@ -156,8 +169,13 @@ describe('MCP endpoint (/mcp)', () => {
     expect(((await callList.json()) as { result: { structuredContent: { count: number } } }).result.structuredContent.count).toBe(1);
   });
 
-  it('rejects invalid HTTP methods, media types, oversized bodies and JSON-RPC errors', async () => {
+  it('supports CORS preflight OPTIONS and rejects invalid methods, media types and JSON-RPC errors', async () => {
     const baseUrl = await startServer({ mcpMax: 10 });
+
+    const preflight = await fetch(`${baseUrl}/mcp`, { method: 'OPTIONS' });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get('access-control-allow-origin')).toBe('*');
+    expect(preflight.headers.get('access-control-allow-methods')).toContain('POST, OPTIONS');
 
     expect((await fetch(`${baseUrl}/mcp`, { method: 'GET' })).status).toBe(405);
     expect((await postMcp(baseUrl, '{}', 'text/plain')).status).toBe(415);

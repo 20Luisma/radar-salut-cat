@@ -28,9 +28,17 @@ interface JsonRpcRequest {
   params?: Record<string, unknown>;
 }
 
+const READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true
+} as const;
+
 const MCP_TOOLS = [
   {
     name: 'search_catalunya_health_location',
+    title: 'Search Catalonia Health Locations',
     description:
       'Search Basic Health Areas (ABS), municipalities, health facilities or addresses in Catalonia.',
     inputSchema: {
@@ -40,10 +48,12 @@ const MCP_TOOLS = [
         limit: { type: 'integer', minimum: 1, maximum: 15 }
       },
       required: ['query']
-    }
+    },
+    annotations: READ_ONLY_ANNOTATIONS
   },
   {
     name: 'get_health_radiografia',
+    title: 'Get Territorial Health Overview',
     description:
       'Get an objective territorial health overview (ABS, population, Central de Resultats indicators, nearby CAP/CUAP/hospitals and DEA defibrillators) for WGS84 coordinates inside Catalonia.',
     inputSchema: {
@@ -58,19 +68,32 @@ const MCP_TOOLS = [
         }
       },
       required: ['lat', 'lng']
-    }
+    },
+    annotations: READ_ONLY_ANNOTATIONS
   },
   {
     name: 'list_catalunya_abs',
+    title: 'List Catalonia Basic Health Areas (ABS)',
     description: 'List Basic Health Areas (ABS) in Catalonia with registered population summaries.',
     inputSchema: {
       type: 'object',
       properties: {
         region: { type: 'string' }
       }
-    }
+    },
+    annotations: READ_ONLY_ANNOTATIONS
   }
 ] as const;
+
+function applyMcpCorsHeaders(res: ServerResponse): void {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version'
+  );
+  res.setHeader('Access-Control-Max-Age', '86400');
+}
 
 function sendRpcError(
   res: ServerResponse,
@@ -170,7 +193,14 @@ export async function handleMcpRequest(
   res: ServerResponse,
   deps: McpHandlerDeps
 ): Promise<void> {
-  if ((req.method ?? 'GET') !== 'POST') {
+  applyMcpCorsHeaders(res);
+  const method = req.method ?? 'GET';
+  if (method === 'OPTIONS') {
+    res.statusCode = 204;
+    res.end();
+    return;
+  }
+  if (method !== 'POST') {
     sendJson(res, 405, { error: 'method_not_allowed' });
     return;
   }
