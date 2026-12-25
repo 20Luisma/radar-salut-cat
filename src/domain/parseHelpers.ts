@@ -38,7 +38,7 @@ function parseRing(raw: unknown): GeoJsonRing | null {
     if (!Array.isArray(coord) || coord.length < 2) return null;
     const lng = asFiniteNumber(coord[0]);
     const lat = asFiniteNumber(coord[1]);
-    if (lng === null || lat === null) return null;
+    if (lng === null || lat === null || !isValidGeoPoint({ lat, lng })) return null;
     ring.push([lng, lat]);
   }
   return ring.length >= 3 ? ring : null;
@@ -49,7 +49,8 @@ function parsePolygonRings(raw: unknown): ReadonlyArray<GeoJsonRing> | null {
   const rings: GeoJsonRing[] = [];
   for (const rawRing of raw) {
     const ring = parseRing(rawRing);
-    if (ring) rings.push(ring);
+    if (!ring) return null;
+    rings.push(ring);
   }
   return rings.length > 0 ? rings : null;
 }
@@ -68,7 +69,8 @@ export function parseMultiPolygon(raw: unknown): GeoJsonMultiPolygon | null {
   const polygons: Array<ReadonlyArray<GeoJsonRing>> = [];
   for (const rawPoly of geom.coordinates) {
     const rings = parsePolygonRings(rawPoly);
-    if (rings) polygons.push(rings);
+    if (!rings) return null;
+    polygons.push(rings);
   }
   return polygons.length > 0 ? { type: 'MultiPolygon', coordinates: polygons } : null;
 }

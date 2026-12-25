@@ -52,6 +52,33 @@ describe('domain normalizers', () => {
     expect(parseAbsRow(multiRow)?.code).toBe('001');
     expect(parseAbsRow({ codi: '', nom: 'Broken' })).toBeNull();
     expect(parseAbsRow({ codi: '2', nom: 'BadGeom', geometry: { type: 'Point', coordinates: [1, 2] } })).toBeNull();
+    expect(
+      parseAbsRow({
+        ...polyRow,
+        geometry: {
+          type: 'Polygon',
+          coordinates: [polyRow.geometry.coordinates[0], [[1.0, 41.7]]]
+        }
+      })
+    ).toBeNull();
+    expect(
+      parseAbsRow({
+        ...polyRow,
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[[200, 41.7], [1.1, 41.7], [1.1, 41.8], [1.0, 41.8]]]
+        }
+      })
+    ).toBeNull();
+    expect(
+      parseAbsRow({
+        ...polyRow,
+        geometry: {
+          type: 'MultiPolygon',
+          coordinates: [polyRow.geometry.coordinates, [[[1, 2]]]]
+        }
+      })
+    ).toBeNull();
   });
 
   it('builds ABS population maps and computes pct65Plus safely', () => {
@@ -77,12 +104,14 @@ describe('domain normalizers', () => {
       { any: '2022', codi_indicador: 'APDG00601', indicador: 'Visites presencials', nom_variable: 'd', sum_valor: '120' },
       { any: '2022', codi_indicador: 'APDG00101', indicador: 'Població assignada', nom_variable: 'ind_0', sum_valor: '5000' },
       { any: '2022', codi_indicador: 'APDG00401', indicador: 'Despesa contractació', nom_variable: 'ind_0', sum_valor: '1000000' },
+      { any: '2022', codi_indicador: 'APDG00701', indicador: 'Missing numerator', nom_variable: 'd', sum_valor: '5000' },
       { any: '2022', codi_indicador: 'IGNORED', indicador: 'Ignore', nom_variable: 'ind_0', sum_valor: '99' }
     ]);
     expect(summary?.year).toBe(2022);
     expect(summary?.spendingPerCapitaEur).toBe(200);
     const presencials = summary?.indicators.find((item) => item.code === 'APDG00601');
     expect(presencials).toMatchObject({ unit: '%', value: 62.5, numerator: 75, denominator: 120 });
+    expect(summary?.indicators.find((item) => item.code === 'APDG00701')).toBeUndefined();
     expect(aggregatePrimaryCareIndicators('001', [])).toBeNull();
   });
 

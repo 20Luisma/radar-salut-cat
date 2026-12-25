@@ -101,6 +101,7 @@ export function buildAbsPopulationMap(
 interface IndicatorAccumulator {
   name: string;
   n: number;
+  hasN: boolean;
   d: number;
   ind0: number;
   hasInd0: boolean;
@@ -142,13 +143,17 @@ export function aggregatePrimaryCareIndicators(
     const acc = buckets.get(entry.code) ?? {
       name: entry.name,
       n: 0,
+      hasN: false,
       d: 0,
       ind0: 0,
       hasInd0: false
     };
-    if (entry.variable === 'n') acc.n += entry.value;
-    else if (entry.variable === 'd') acc.d += entry.value;
-    else if (entry.variable === 'ind_0') {
+    if (entry.variable === 'n') {
+      acc.n += entry.value;
+      acc.hasN = true;
+    } else if (entry.variable === 'd') {
+      acc.d += entry.value;
+    } else if (entry.variable === 'ind_0') {
       acc.ind0 += entry.value;
       acc.hasInd0 = true;
     }
@@ -158,7 +163,7 @@ export function aggregatePrimaryCareIndicators(
   const indicators: PrimaryCareIndicator[] = [];
   for (const [code, acc] of buckets.entries()) {
     const additiveUnit = ADDITIVE_INDICATOR_UNITS[code];
-    if (PERCENT_INDICATOR_CODES.has(code) && acc.d > 0) {
+    if (PERCENT_INDICATOR_CODES.has(code) && acc.hasN && acc.d > 0) {
       indicators.push({
         code,
         name: acc.name,

@@ -2,7 +2,8 @@ import type { AbsArea, BoundingBox, GeoJsonMultiPolygon, GeoJsonRing, GeoPoint }
 
 const EARTH_RADIUS_METERS = 6_371_000;
 const DEG_TO_RAD = Math.PI / 180;
-const METERS_PER_DEGREE_LAT = 111_320;
+const MIN_METERS_PER_DEGREE_LAT = 110_574;
+const METERS_PER_DEGREE_LNG_EQ = 111_320;
 
 /** Approximate geographic bounds covering Catalunya. */
 export const CATALUNYA_BOUNDS: BoundingBox = {
@@ -42,16 +43,18 @@ export function haversineMeters(a: GeoPoint, b: GeoPoint): number {
   return Math.round(EARTH_RADIUS_METERS * c);
 }
 
-/** Computes an axis-aligned bounding box around a center point for a given radius in meters. */
+/** Computes a conservative spherical bounding box around a center point for a radius in meters. */
 export function boundingBoxForRadius(center: GeoPoint, radiusMeters: number): BoundingBox {
-  const safeRadius = Math.max(0, radiusMeters);
-  const deltaLat = safeRadius / METERS_PER_DEGREE_LAT;
-  const clampedLat = Math.max(-89, Math.min(89, center.lat));
-  const cosLat = Math.max(0.01, Math.cos(clampedLat * DEG_TO_RAD));
-  const deltaLng = safeRadius / (METERS_PER_DEGREE_LAT * cosLat);
+  const safeRadius = Math.max(0, radiusMeters) + 1;
+  const deltaLat = safeRadius / MIN_METERS_PER_DEGREE_LAT;
+  const minLat = Math.max(-90, center.lat - deltaLat);
+  const maxLat = Math.min(90, center.lat + deltaLat);
+  const maxAbsLat = Math.min(89, Math.max(Math.abs(minLat), Math.abs(maxLat)));
+  const cosLat = Math.max(0.01, Math.cos(maxAbsLat * DEG_TO_RAD));
+  const deltaLng = safeRadius / (METERS_PER_DEGREE_LNG_EQ * cosLat);
   return {
-    minLat: Math.max(-90, center.lat - deltaLat),
-    maxLat: Math.min(90, center.lat + deltaLat),
+    minLat,
+    maxLat,
     minLng: Math.max(-180, center.lng - deltaLng),
     maxLng: Math.min(180, center.lng + deltaLng)
   };

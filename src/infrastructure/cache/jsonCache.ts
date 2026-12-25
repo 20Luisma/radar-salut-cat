@@ -1,5 +1,5 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { randomBytes } from 'node:crypto';
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { createHash, randomBytes } from 'node:crypto';
 import path from 'node:path';
 
 interface CacheEnvelope<T> {
@@ -42,7 +42,9 @@ export class JsonDiskCache {
   }
 
   private resolvePath(key: string): string {
-    const fileName = `${sanitizeCacheKey(key)}.json`;
+    const digest = createHash('sha256').update(key).digest('hex').slice(0, 8);
+    const stem = sanitizeCacheKey(key).slice(0, 100);
+    const fileName = `${stem}_${digest}.json`;
     const target = path.resolve(this.resolvedDir, fileName);
     if (!target.startsWith(`${this.resolvedDir}${path.sep}`)) {
       throw new Error('Invalid cache path');
@@ -65,14 +67,19 @@ export class JsonDiskCache {
     }
   }
 
-  /** Atomically writes a JSON envelope via temp file and rename. */
+  /** Atomically writes a JSON envelope via temp file and rename, cleaning up temp files on error. */
   async write<T>(key: string, data: T, ttlMs: number, now = Date.now()): Promise<void> {
     await mkdir(this.resolvedDir, { recursive: true });
     const targetPath = this.resolvePath(key);
     const suffix = `${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
     const tmpPath = `${targetPath}.${suffix}`;
     const envelope: CacheEnvelope<T> = { savedAt: now, ttlMs, data };
-    await writeFile(tmpPath, JSON.stringify(envelope), 'utf8');
-    await rename(tmpPath, targetPath);
+    try {
+      await writeFile(tmpPath, JSON.stringify(envelope), 'utf8');
+      await rename(tmpPath, targetPath);
+    } catch (err) {
+      await unlink(tmpPath).catch(() => {});
+      throw err;
+    }
   }
 }

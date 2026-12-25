@@ -73,6 +73,8 @@ describe('SalutDataRepository', () => {
     expect((await repo.getAbsAreas()).ok).toBe(true);
     expect((await repo.getAbsPopulationMap()).ok).toBe(true);
     expect((await repo.getPrimaryCareByAbs('54')).data?.absCode).toBe('054');
+    expect((await repo.getPrimaryCareByAbs('toString')).data).toBeNull();
+    expect((await repo.getPrimaryCareByAbs('__proto__')).data).toBeNull();
     expect((await repo.getPrimaryCareByAbs('')).data).toBeNull();
     expect((await repo.getHealthFacilities()).data?.length).toBeGreaterThan(0);
     const deas = await repo.getDeaInBoundingBox({
@@ -222,5 +224,60 @@ describe('SalutDataRepository', () => {
     const dea = await repo.getDeaInBoundingBox({ minLat: 41.38, maxLat: 41.41, minLng: 2.16, maxLng: 2.18 });
     expect(dea.ok && dea.data).toHaveLength(1);
     expect(JSON.stringify(dea)).not.toContain('SECRET');
+    const deaUrl = new URL(String(fetchMock.mock.calls[5]?.[0]));
+    expect(deaUrl.searchParams.get('$select')).not.toContain('titular');
+    expect(deaUrl.searchParams.get('$order')).toBe('numero_inscripcio ASC');
+  });
+
+  it('rejects non-empty unparseable ABS payloads instead of caching empty data', async () => {
+    const dir = await makeTempDir();
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ broken: true }]), { status: 200 }));
+    const repo = new SalutDataRepository({
+      config: loadConfig({ OFFLINE_FIXTURES: 'false', CACHE_DIR: dir, LOG_DIR: dir }),
+      cache: new JsonDiskCache(dir),
+      client: new SocrataClient({ timeoutMs: 1_000, fetchFn: fetchMock }),
+      logger: new ErrorLogger(dir)
+    });
+
+    const result = await repo.getAbsAreas();
+    expect(result.ok).toBe(false);
+    expect(result.data).toBeNull();
+  });
+
+  it('paginates DEA queries across multiple pages until a short page is returned', async () => {
+    const dir = await makeTempDir();
+    const fullPage = Array.from({ length: 2000 }, (_, i) => ({
+      numero_inscripcio: String(i + 1),
+      nom_centre: `DEA ${i + 1}`,
+      latitud: i === 0 ? '41.39' : '41.44',
+      longitud: '2.17'
+    }));
+    const secondPage = [
+      {
+        numero_inscripcio: '2001',
+        nom_centre: 'DEA Page 2',
+        latitud: '41.395',
+        longitud: '2.175'
+      }
+    ];
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify(fullPage), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(secondPage), { status: 200 }));
+
+    const repo = new SalutDataRepository({
+      config: loadConfig({ OFFLINE_FIXTURES: 'false', CACHE_DIR: dir, LOG_DIR: dir }),
+      cache: new JsonDiskCache(dir),
+      client: new SocrataClient({ timeoutMs: 1_000, fetchFn: fetchMock }),
+      logger: new ErrorLogger(dir)
+    });
+
+    const dea = await repo.getDeaInBoundingBox({ minLat: 41.38, maxLat: 41.41, minLng: 2.16, maxLng: 2.18 });
+    expect(dea.ok).toBe(true);
+    expect(dea.ok && dea.data.map((d) => d.registrationId)).toEqual(['1', '2001']);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(new URL(String(fetchMock.mock.calls[1]?.[0])).searchParams.get('$offset')).toBe('2000');
   });
 });

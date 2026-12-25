@@ -51,6 +51,10 @@ export interface SalutRepositoryDeps {
 }
 
 const DEA_GRID_STEP = 0.05;
+const DEA_PAGE_SIZE = 2000;
+const DEA_MAX_PAGES = 10;
+const DEA_SELECT_COLUMNS =
+  'numero_inscripcio,nom_centre,espai_fisic,tipus_via,nom_via,numero_via,codi_postal,municipi,comarca,provincia,latitud,longitud,georeferencia';
 const DEFAULT_POPULATION_YEAR = 2026;
 const INDICATOR_IN_CLAUSE = PRIMARY_CARE_INDICATOR_CODES.map((code) => `'${code}'`).join(',');
 
@@ -119,7 +123,11 @@ export class SalutDataRepository implements SalutRepository {
     }
     return this.fetchWithCache('abs_areas_v1', CACHE_TTL_MS.ABS_AREAS, attribution, async () => {
       const rows = await this.client.query(DATASET_IDS.ABS_AREAS, { limit: 500 });
-      return rows.map(parseAbsRow).filter((item): item is AbsArea => item !== null);
+      const areas = rows.map(parseAbsRow).filter((item): item is AbsArea => item !== null);
+      if (rows.length > 0 && areas.length === 0) {
+        throw new Error('Failed to parse ABS rows from Socrata');
+      }
+      return areas;
     });
   }
 
@@ -177,9 +185,12 @@ export class SalutDataRepository implements SalutRepository {
       return { ok: true, data: null, fromCache: false, stale: false, attribution };
     }
     if (this.config.offlineFixtures) {
+      const data = Object.hasOwn(FIXTURE_PRIMARY_CARE, normalized)
+        ? (FIXTURE_PRIMARY_CARE[normalized] ?? null)
+        : null;
       return {
         ok: true,
-        data: FIXTURE_PRIMARY_CARE[normalized] ?? null,
+        data,
         fromCache: false,
         stale: false,
         attribution
@@ -244,8 +255,21 @@ export class SalutDataRepository implements SalutRepository {
           `longitud >= ${quantized.minLng}`,
           `longitud <= ${quantized.maxLng}`
         ].join(' AND ');
-        const rows = await this.client.query(DATASET_IDS.DEA_DEVICES, { where, limit: 2000 });
-        return rows.map(parseDeaRow).filter((item): item is DeaDevice => item !== null);
+        const allRows: Record<string, unknown>[] = [];
+        for (let pageIndex = 0; pageIndex < DEA_MAX_PAGES; pageIndex++) {
+          const page = await this.client.query(DATASET_IDS.DEA_DEVICES, {
+            select: DEA_SELECT_COLUMNS,
+            where,
+            order: 'numero_inscripcio ASC',
+            limit: DEA_PAGE_SIZE,
+            offset: pageIndex * DEA_PAGE_SIZE
+          });
+          allRows.push(...page);
+          if (page.length < DEA_PAGE_SIZE) {
+            break;
+          }
+        }
+        return allRows.map(parseDeaRow).filter((item): item is DeaDevice => item !== null);
       }
     );
     if (!result.ok) {

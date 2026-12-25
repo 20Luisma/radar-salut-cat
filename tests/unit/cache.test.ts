@@ -40,6 +40,17 @@ describe('JsonDiskCache', () => {
     expect(stale).toEqual({ data: { count: 42 }, stale: true, savedAt: 10_000 });
   });
 
+  it('preserves distinct cache-key identities even after filename sanitization', async () => {
+    const dir = await makeTempDir();
+    const cache = new JsonDiskCache(dir);
+
+    await cache.write('054', { id: 'plain' }, 10_000, 1_000);
+    await cache.write('054/', { id: 'slash' }, 10_000, 1_000);
+
+    expect((await cache.read<{ id: string }>('054', 2_000))?.data).toEqual({ id: 'plain' });
+    expect((await cache.read<{ id: string }>('054/', 2_000))?.data).toEqual({ id: 'slash' });
+  });
+
   it('returns null for missing or corrupted JSON files', async () => {
     const dir = await makeTempDir();
     const cache = new JsonDiskCache(dir);
