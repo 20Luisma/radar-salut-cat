@@ -55,6 +55,8 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#panel-utility')).toContainText('¿Para qué sirve Radar Salut CAT?');
     await expect(page.locator('#panel-guide')).toContainText('061 Salut Respon');
     await expect(page.locator('#panel-guide')).toContainText('112 Emergencias');
+    await expect(page.locator('#panel-guide')).toContainText('No es un ranking entre CAP:');
+    await expect(page.locator('#panel-guide')).toContainText('Por encima de la media');
     await expect(page.locator('#panel-guide a')).toHaveAttribute('href', /lamevasalut\.gencat\.cat/);
     await expect(page.locator('#card-primary-care')).toContainText('€/año');
     await expect(page.locator('#card-primary-care')).toContainText('no incluye hospitales ni farmacia');
