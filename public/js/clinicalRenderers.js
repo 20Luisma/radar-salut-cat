@@ -1,9 +1,11 @@
 import { t } from './i18n.js';
 import { clearNode, el, formatMeters, formatNumber, makeStatBox } from './renderers.js';
 
-function makeDeltaPill(delta, unit, lang) {
+function makeDeltaPill(delta, unit, lang, lowerIsBetter = false) {
   const sign = delta > 0 ? '+' : '';
-  const cls = delta > 0 ? 'is-high' : delta < 0 ? 'is-low' : '';
+  const isPositive = lowerIsBetter ? delta < 0 : delta > 0;
+  const isNegative = lowerIsBetter ? delta > 0 : delta < 0;
+  const cls = isPositive ? 'is-high' : isNegative ? 'is-low' : '';
   return el('span', `delta-pill ${cls}`, `${sign}${formatNumber(delta, lang)} ${unit}`);
 }
 
@@ -116,7 +118,9 @@ export function renderPrimaryCareCard(container, report, lang) {
       benchLine.appendChild(
         el('span', '', t(lang, 'catAvgKpi', { avg: formatNumber(indBench.catalunyaValue, lang) }))
       );
-      benchLine.appendChild(makeDeltaPill(indBench.deltaValue, 'pts', lang));
+      benchLine.appendChild(
+        makeDeltaPill(indBench.deltaValue, 'pts', lang, ind.code === 'APAD00201')
+      );
       item.appendChild(benchLine);
     }
     list.appendChild(item);

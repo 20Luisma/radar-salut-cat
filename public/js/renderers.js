@@ -37,7 +37,7 @@ export function renderAbsCard(container, report, lang) {
     return;
   }
   container.appendChild(el('p', '', report.abs.name));
-  const grid = el('div', 'stat-grid');
+  const grid = el('div', 'stat-grid stat-grid-abs');
   grid.appendChild(makeStatBox(t(lang, 'absCodeLabel'), report.abs.code));
   grid.appendChild(makeStatBox(t(lang, 'absRegionLabel'), report.abs.healthRegionName));
   grid.appendChild(makeStatBox(t(lang, 'absSectorLabel'), report.abs.healthSectorName));

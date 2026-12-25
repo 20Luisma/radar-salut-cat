@@ -5,16 +5,25 @@ import { normalizeSearchText } from './locationSearch.js';
 export interface SelectableLocation {
   id: string;
   label: string;
+  municipality: string;
+  neighborhood?: string;
   kind: 'abs' | 'municipality';
   region: string;
   absCode?: string;
   location: GeoPoint;
 }
 
+export interface AbsLocationMeta {
+  municipality: string;
+  neighborhood?: string;
+  label: string;
+}
+
 const LOWERCASE_PARTICLES = new Set(['de', 'del', 'dels', 'i', 'el', 'la', 'els', 'les']);
 const CRYPTIC_ABS_SUFFIX = /\s-\s*(?:\d{1,2}[A-Z]?|[A-Z])$/i;
+const NUMBERED_ABS_SPLIT = /^(.+?)\s+-\s+\d{1,2}[A-Z]?\s+(.+)$/i;
 const EAP_PREFIX_PATTERN = /^eap\s+/i;
-const EAP_CODE_SPLIT = /^(.+?)\s+\d{1,2}[A-Z]?\s*-\s*(.+)$/i;
+const EAP_CODE_SPLIT = /^(.+?)\s+(?:\d{1,2}[A-Z]?|[A-Z])\s*-\s*(.+)$/i;
 
 function capitalizeWord(word: string, isFirst: boolean): string {
   const lower = word.toLowerCase();
@@ -39,6 +48,21 @@ export function formatMunicipalityName(raw: string): string {
     .join(' ');
 }
 
+/** Extracts the neighborhood/team suffix from an official EAP label. */
+export function extractEapNeighborhood(rawEap: string): string {
+  const cleaned = rawEap.trim().replace(EAP_PREFIX_PATTERN, '').replace(/\s+/g, ' ').trim();
+  if (cleaned.length === 0) return '';
+  const match = cleaned.match(EAP_CODE_SPLIT);
+  if (match && match[2]) {
+    return match[2].trim();
+  }
+  const dashIdx = cleaned.indexOf(' - ');
+  if (dashIdx > 0) {
+    return cleaned.slice(dashIdx + 3).trim();
+  }
+  return cleaned;
+}
+
 /** Converts official EAP labels like `EAP Barcelona 1A - Barceloneta` into `Barcelona — Barceloneta`. */
 export function formatEapDisplayName(rawEap: string): string {
   const cleaned = rawEap.trim().replace(EAP_PREFIX_PATTERN, '').replace(/\s+/g, ' ').trim();
@@ -55,37 +79,52 @@ export function isCrypticAbsName(name: string): boolean {
   return CRYPTIC_ABS_SUFFIX.test(name.trim());
 }
 
+function pickCapNeighborhood(capNames: readonly string[]): string {
+  if (capNames.length === 0) return '';
+  const unique = Array.from(new Set(capNames.map((n) => n.trim()).filter(Boolean)));
+  if (unique.length === 0) return '';
+  unique.sort((a, b) => {
+    const aCap = /^cap\b/i.test(a) ? 0 : 1;
+    const bCap = /^cap\b/i.test(b) ? 0 : 1;
+    return aCap - bCap || a.localeCompare(b, 'ca');
+  });
+  return unique.slice(0, 2).join(' / ');
+}
+
+/** Resolves canonical municipality, optional neighborhood, and display label for an ABS. */
+export function resolveAbsLocationMeta(
+  areaName: string,
+  capNames: readonly string[],
+  eapDisplayName?: string
+): AbsLocationMeta {
+  const trimmed = areaName.trim();
+  if (isCrypticAbsName(trimmed)) {
+    const city = trimmed.replace(CRYPTIC_ABS_SUFFIX, '').trim();
+    const fromEap = eapDisplayName ? extractEapNeighborhood(eapDisplayName) : '';
+    const neighborhood = fromEap || pickCapNeighborhood(capNames);
+    if (neighborhood.length > 0) {
+      return { municipality: city, neighborhood, label: `${city} — ${neighborhood}` };
+    }
+    return { municipality: city, label: trimmed };
+  }
+
+  const numbered = trimmed.match(NUMBERED_ABS_SPLIT);
+  if (numbered && numbered[1] && numbered[2]) {
+    const city = numbered[1].trim();
+    const neighborhood = numbered[2].trim();
+    return { municipality: city, neighborhood, label: `${city} — ${neighborhood}` };
+  }
+
+  return { municipality: trimmed, label: trimmed };
+}
+
 /** Replaces cryptic ABS suffixes with the official EAP neighborhood name or CAP name(s). */
 export function humanizeAbsLabel(
   areaName: string,
   capNames: readonly string[],
   eapDisplayName?: string
 ): string {
-  const trimmed = areaName.trim();
-  if (!isCrypticAbsName(trimmed)) {
-    return trimmed;
-  }
-  if (eapDisplayName && eapDisplayName.trim().length > 0) {
-    const formatted = formatEapDisplayName(eapDisplayName);
-    if (formatted.length > 0) {
-      return formatted;
-    }
-  }
-  if (capNames.length === 0) {
-    return trimmed;
-  }
-  const unique = Array.from(new Set(capNames.map((n) => n.trim()).filter(Boolean)));
-  if (unique.length === 0) {
-    return trimmed;
-  }
-  unique.sort((a, b) => {
-    const aCap = /^cap\b/i.test(a) ? 0 : 1;
-    const bCap = /^cap\b/i.test(b) ? 0 : 1;
-    return aCap - bCap || a.localeCompare(b, 'ca');
-  });
-  const city = trimmed.replace(CRYPTIC_ABS_SUFFIX, '').trim();
-  const picked = unique.slice(0, 2).join(' / ');
-  return `${city} — ${picked}`;
+  return resolveAbsLocationMeta(areaName, capNames, eapDisplayName).label;
 }
 
 /** Builds a deduplicated, sorted catalog of selectable ABS and municipality entries. */
@@ -113,19 +152,25 @@ export function buildSelectableLocations(
   for (const area of areas) {
     const region = area.healthRegionName.trim() || 'Catalunya';
     regionSet.add(region);
-    seenNames.add(normalizeSearchText(area.name));
     const eapName = Object.hasOwn(absDisplayNames, area.code)
       ? absDisplayNames[area.code]
       : undefined;
-    const label = humanizeAbsLabel(area.name, capsByAbs.get(area.code) ?? [], eapName);
-    items.push({
+    const meta = resolveAbsLocationMeta(area.name, capsByAbs.get(area.code) ?? [], eapName);
+    seenNames.add(normalizeSearchText(area.name));
+    seenNames.add(normalizeSearchText(meta.municipality));
+    const entry: SelectableLocation = {
       id: `abs:${area.code}`,
-      label,
+      label: meta.label,
+      municipality: meta.municipality,
       kind: 'abs',
       region,
       absCode: area.code,
       location: area.centroid
-    });
+    };
+    if (meta.neighborhood) {
+      entry.neighborhood = meta.neighborhood;
+    }
+    items.push(entry);
   }
 
   for (const facility of facilities) {
@@ -139,9 +184,11 @@ export function buildSelectableLocations(
       formatMunicipalityName(facility.comarca) ||
       'Catalunya';
     regionSet.add(region);
+    const label = formatMunicipalityName(muniRaw);
     items.push({
       id: `muni:${muniNorm}`,
-      label: formatMunicipalityName(muniRaw),
+      label,
+      municipality: label,
       kind: 'municipality',
       region,
       location: facility.location

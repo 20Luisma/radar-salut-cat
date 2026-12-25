@@ -4,7 +4,7 @@ test.describe('Radar Salut CAT Bootstrap E2E', () => {
   test('renders accessible home page and live health status', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ca');
-    await expect(page.getByRole('heading', { name: 'Radar Salut CAT' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Radar Salut CAT', exact: true })).toBeVisible();
     await expect(page.locator('#health-status')).toContainText('Servei actiu (fixtures)');
   });
 

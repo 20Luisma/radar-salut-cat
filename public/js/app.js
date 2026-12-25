@@ -1,4 +1,5 @@
 import { applyStaticTranslations, t } from './i18n.js';
+import { LocationControls } from './locationControls.js';
 import { HealthMapView } from './mapView.js';
 import {
   formatMeters,
@@ -61,19 +62,6 @@ function parseInitialUrlState() {
   };
 }
 
-function clearSelect(select) {
-  while (select.firstChild) {
-    select.removeChild(select.firstChild);
-  }
-}
-
-function addOption(select, value, label) {
-  const opt = document.createElement('option');
-  opt.value = value;
-  opt.textContent = label;
-  select.appendChild(opt);
-}
-
 const initialUrl = parseInitialUrlState();
 
 const state = {
@@ -83,11 +71,6 @@ const state = {
   radiusMeters: initialUrl.radiusMeters,
   lastReport: null,
   healthMode: null,
-  locations: [],
-  regions: [],
-  selectedRegion: '',
-  selectedLocationId: '',
-  locationsLoaded: false,
   layers: { cap: true, cuap: true, hospital: true, dea: true },
   activeController: null
 };
@@ -100,6 +83,8 @@ const refs = {
   btnTheme: document.getElementById('btn-theme'),
   regionSelect: document.getElementById('region-select'),
   locationSelect: document.getElementById('location-select'),
+  neighborhoodField: document.getElementById('neighborhood-field'),
+  neighborhoodSelect: document.getElementById('neighborhood-select'),
   radiusSelect: document.getElementById('radius-select'),
   btnGeolocate: document.getElementById('btn-geolocate'),
   banner: document.getElementById('report-banner'),
@@ -111,6 +96,17 @@ const refs = {
   cardWaiting: document.getElementById('card-waiting-lists'),
   cardSources: document.getElementById('card-sources')
 };
+
+const locationControls = new LocationControls({
+  regionSelect: refs.regionSelect,
+  locationSelect: refs.locationSelect,
+  neighborhoodField: refs.neighborhoodField,
+  neighborhoodSelect: refs.neighborhoodSelect,
+  getLang: () => state.lang,
+  onSelectLocation: (item) => {
+    void loadRadiografia(item.location.lat, item.location.lng);
+  }
+});
 
 const mapView = new HealthMapView('map', (lat, lng) => {
   void loadRadiografia(lat, lng);
@@ -150,45 +146,6 @@ function applyTheme() {
   }
 }
 
-function populateRegionSelect() {
-  if (!refs.regionSelect) return;
-  clearSelect(refs.regionSelect);
-  addOption(refs.regionSelect, '', t(state.lang, 'allRegions'));
-  for (const region of state.regions) {
-    addOption(refs.regionSelect, region, region);
-  }
-  refs.regionSelect.value = state.regions.includes(state.selectedRegion) ? state.selectedRegion : '';
-}
-
-function populateLocationSelect() {
-  if (!refs.locationSelect) return;
-  clearSelect(refs.locationSelect);
-  if (!state.locationsLoaded) {
-    addOption(refs.locationSelect, '', t(state.lang, 'loadingLocations'));
-    return;
-  }
-  addOption(refs.locationSelect, '', t(state.lang, 'selectLocationPlaceholder'));
-  const filtered = state.selectedRegion
-    ? state.locations.filter((item) => item.region === state.selectedRegion)
-    : state.locations;
-  let hasSelected = false;
-  for (const item of filtered) {
-    addOption(refs.locationSelect, item.id, item.label);
-    if (item.id === state.selectedLocationId) hasSelected = true;
-  }
-  refs.locationSelect.value = hasSelected ? state.selectedLocationId : '';
-}
-
-function syncLocationFromReport(report) {
-  if (!refs.locationSelect || !report.abs) return;
-  const candidateId = `abs:${report.abs.code}`;
-  const exists = Array.from(refs.locationSelect.options).some((opt) => opt.value === candidateId);
-  if (exists) {
-    state.selectedLocationId = candidateId;
-    refs.locationSelect.value = candidateId;
-  }
-}
-
 function renderReport(report) {
   setBanner(
     t(state.lang, 'reportSummary', {
@@ -204,7 +161,7 @@ function renderReport(report) {
   if (refs.cardDea) renderDeaCard(refs.cardDea, report, state.lang);
   if (refs.cardWaiting) renderWaitingListsCard(refs.cardWaiting, report, state.lang);
   if (refs.cardSources) renderSourcesCard(refs.cardSources, report, state.lang);
-  syncLocationFromReport(report);
+  locationControls.syncFromReport(report);
   mapView.renderReport(report, state.lang, state.layers);
 }
 
@@ -216,8 +173,7 @@ function applyLanguage(nextLang) {
   if (refs.btnEs) refs.btnEs.setAttribute('aria-pressed', String(state.lang === 'es'));
   applyTheme();
   updateHealthLabel();
-  populateRegionSelect();
-  populateLocationSelect();
+  locationControls.refresh();
   syncUrl();
   if (state.lastReport) renderReport(state.lastReport);
 }
@@ -239,12 +195,8 @@ async function loadLocations() {
     const res = await fetch('/api/locations');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    state.locations = Array.isArray(data.items) ? data.items : [];
-    state.regions = Array.isArray(data.regions) ? data.regions : [];
-    state.locationsLoaded = true;
-    populateRegionSelect();
-    populateLocationSelect();
-    if (state.lastReport) syncLocationFromReport(state.lastReport);
+    locationControls.setData(data.items, data.regions);
+    if (state.lastReport) locationControls.syncFromReport(state.lastReport);
   } catch {
     setBanner(t(state.lang, 'locationsLoadError'), true);
   }
@@ -297,18 +249,6 @@ function bindEvents() {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
     savePref('rsc-theme', state.theme);
     applyTheme();
-  });
-  refs.regionSelect?.addEventListener('change', () => {
-    state.selectedRegion = refs.regionSelect.value;
-    populateLocationSelect();
-  });
-  refs.locationSelect?.addEventListener('change', () => {
-    const id = refs.locationSelect.value;
-    if (!id) return;
-    const item = state.locations.find((entry) => entry.id === id);
-    if (!item) return;
-    state.selectedLocationId = id;
-    void loadRadiografia(item.location.lat, item.location.lng);
   });
   refs.radiusSelect?.addEventListener('change', () => {
     state.radiusMeters = Number(refs.radiusSelect.value) || 2000;
