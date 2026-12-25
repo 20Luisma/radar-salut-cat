@@ -37,8 +37,11 @@ const STRINGS = {
     guideDeltaTitle: 'Etiquetes de comparativa:',
     guideDeltaBody:
       'Mostren la diferència respecte a la mitjana catalana de referència (2022 en la Central de Resultats).',
-    legendBetter: 'Per sobre / favorable',
-    legendAttention: 'Per sota / més pressió',
+    legendBetter: 'Per sobre de la mitjana',
+    legendAttention: 'Per sota / més càrrega',
+    guideContextTitle: 'No és un rànquing entre CAP:',
+    guideContextBody:
+      'Els valors descriuen context territorial i depenen de l’edat, la cronicitat, el nivell socioeconòmic i l’ús de sanitat privada de cada zona.',
     contactsAriaLabel: 'Telèfons i portals oficials',
     contact061Label: '061 Salut Respon',
     contact061Meta: 'Orientació sanitària 24 h',
@@ -157,8 +160,11 @@ const STRINGS = {
     guideDeltaTitle: 'Etiquetas de comparativa:',
     guideDeltaBody:
       'Muestran la diferencia respecto a la media catalana de referencia (2022 en la Central de Resultats).',
-    legendBetter: 'Por encima / favorable',
-    legendAttention: 'Por debajo / mayor presión',
+    legendBetter: 'Por encima de la media',
+    legendAttention: 'Por debajo / mayor carga',
+    guideContextTitle: 'No es un ranking entre CAP:',
+    guideContextBody:
+      'Los valores describen contexto territorial y dependen de la edad, la cronicidad, el nivel socioeconómico y el uso de sanidad privada de cada zona.',
     contactsAriaLabel: 'Teléfonos y portales oficiales',
     contact061Label: '061 Salut Respon',
     contact061Meta: 'Orientación sanitaria 24 h',
