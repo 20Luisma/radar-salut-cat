@@ -89,7 +89,7 @@ export function renderPrimaryCareCard(container, report, lang) {
     const grid = el('div', 'stat-grid');
     const box = makeStatBox(
       t(lang, 'spendingPerCapitaLabel', { year: report.primaryCare.year }),
-      `${formatNumber(report.primaryCare.spendingPerCapitaEur, lang)} €`
+      `${formatNumber(report.primaryCare.spendingPerCapitaEur, lang)} ${t(lang, 'spendingUnit')}`
     );
     if (pcBench && pcBench.catalunyaSpendingPerCapitaEur !== null) {
       const benchLine = el('div', 'bench-line');
@@ -105,6 +105,7 @@ export function renderPrimaryCareCard(container, report, lang) {
       }
       box.appendChild(benchLine);
     }
+    box.appendChild(el('div', 'item-meta', t(lang, 'spendingClarification')));
     grid.appendChild(box);
     container.appendChild(grid);
   }
