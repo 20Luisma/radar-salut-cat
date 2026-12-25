@@ -6,6 +6,8 @@ export interface AppConfig {
   logDir: string;
   fetchTimeoutMs: number;
   sentryDsn: string | null;
+  trustProxy: boolean;
+  rateLimitMaxPerMinute: number;
 }
 
 function readInt(raw: string | undefined, fallback: number): number {
@@ -23,6 +25,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     cacheDir: env['CACHE_DIR']?.trim() || './storage/.cache',
     logDir: env['LOG_DIR']?.trim() || './storage/logs',
     fetchTimeoutMs: readInt(env['FETCH_TIMEOUT_MS'], 10_000),
-    sentryDsn: sentry.length > 0 ? sentry : null
+    sentryDsn: sentry.length > 0 ? sentry : null,
+    trustProxy: env['TRUST_PROXY'] === 'true',
+    rateLimitMaxPerMinute: readInt(env['RATE_LIMIT_MAX_PER_MINUTE'], 60)
   };
 }

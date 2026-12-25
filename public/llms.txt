@@ -1,6 +1,6 @@
 # Radar Salut CAT
 
-> Public, open-source, zero-cost web application and upcoming Model Context Protocol (MCP) server providing an objective territorial health-services overview across Catalonia (Català / Español), powered exclusively by official public datasets from Generalitat de Catalunya / Departament de Salut / CatSalut (CC BY 4.0) with zero paid API keys and zero user tracking.
+> Public, open-source, zero-cost web application and stateless Model Context Protocol (MCP) server providing an objective territorial health-services overview across Catalonia (Català / Español), powered exclusively by official public datasets from Generalitat de Catalunya / Departament de Salut / CatSalut (CC BY 4.0) with zero paid API keys and zero user tracking.
 
 - Source Code (MIT): https://github.com/20Luisma/radar-salut-cat
 - Planned Public URL: https://salut.creawebes.com
@@ -8,16 +8,27 @@
 ## Public HTTP API Endpoints
 
 - `GET /api/health` — Service status and runtime mode (`live` or `fixtures`).
+- `GET /api/abs?region=<optional>` — Lists Basic Health Areas (ABS) in Catalonia with registered population summaries.
+- `GET /api/search?q=<text>&limit=<1..15>` — Searches ABS, municipalities, health facilities and addresses in Catalonia.
+- `GET /api/radiografia?lat=<lat>&lng=<lng>&radius=<250..15000>` — Returns a full territorial health overview (ABS boundary, population 65+, Central de Resultats primary care indicators, nearby CAP/CUAP/hospitals, DEA defibrillators, official waiting-lists link and dataset attributions).
+- `POST /mcp` — Stateless read-only JSON-RPC 2.0 MCP endpoint (protocol `2025-03-26`).
 - `GET /llms.txt` — Machine-readable summary for AI agents and search engines.
 
-## Planned Official Data Sources (Catalonia)
+## MCP Tools (`POST /mcp`)
+
+- `search_catalunya_health_location` (`query`: string 2..120, `limit`?: integer 1..15)
+- `get_health_radiografia` (`lat`: number, `lng`: number, `radiusMeters`?: integer 250..15000)
+- `list_catalunya_abs` (`region`?: string)
+
+## Official Data Sources (Catalonia, CC BY 4.0)
 
 - Central de Resultats — Atenció Primària (`tt92-bngg`): https://analisi.transparenciacatalunya.cat/d/tt92-bngg
 - Àrees Bàsiques de Salut (`tqzv-uu8e`): https://analisi.transparenciacatalunya.cat/d/tqzv-uu8e
 - Població per Àrea Bàsica de Salut (`ftq4-h9vk`): https://analisi.transparenciacatalunya.cat/d/ftq4-h9vk
 - Equipaments de Catalunya (`8gmd-gz7i`): https://analisi.transparenciacatalunya.cat/d/8gmd-gz7i
 - Registre de desfibril·ladors DEA (`wpud-ukyg`): https://analisi.transparenciacatalunya.cat/d/wpud-ukyg
+- Llistes d'espera oficials (CatSalut link): https://salut.gencat.cat/ca/coneix-catsalut/acces-sistema-salut/llistes-espera/
 
 ## Disclaimer
 
-Radar Salut CAT is an independent, unofficial open-source project by CREAWEBES (MIT License). It does not provide medical advice, diagnoses, or clinical recommendations. All metrics are fetched automatically from official public portals; freshness and accuracy depend exclusively on each issuing authority.
+Radar Salut CAT is an independent, unofficial open-source project by CREAWEBES (MIT License). It does not provide medical advice, diagnoses, or clinical recommendations. Personal holder names (`titular`) from the DEA dataset are excluded upstream and never exposed. All metrics are fetched automatically from official public portals; freshness and accuracy depend exclusively on each issuing authority.

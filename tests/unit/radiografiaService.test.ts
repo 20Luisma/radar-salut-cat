@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import { RadiografiaService } from '../../src/application/radiografiaService.js';
+import {
+  FIXTURE_ABS_AREAS,
+  FIXTURE_ABS_POPULATION,
+  FIXTURE_DEA_DEVICES,
+  FIXTURE_FACILITIES,
+  FIXTURE_PRIMARY_CARE
+} from '../../src/infrastructure/fixtures/offlineFixtures.js';
+import { DATASET_IDS, buildAttribution } from '../../src/infrastructure/socrata/datasets.js';
+import type { SalutRepository } from '../../src/infrastructure/socrata/salutRepository.js';
+
+function createFakeRepo(overrides: Partial<SalutRepository> = {}): SalutRepository {
+  return {
+    getAbsAreas: async () => ({
+      ok: true,
+      data: [...FIXTURE_ABS_AREAS],
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.ABS_AREAS, 'ABS')
+    }),
+    getAbsPopulationMap: async () => ({
+      ok: true,
+      data: { ...FIXTURE_ABS_POPULATION },
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.ABS_POPULATION, 'Pop')
+    }),
+    getPrimaryCareByAbs: async (code) => ({
+      ok: true,
+      data: FIXTURE_PRIMARY_CARE[code] ?? null,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.PRIMARY_CARE, 'PC')
+    }),
+    getHealthFacilities: async () => ({
+      ok: true,
+      data: [...FIXTURE_FACILITIES],
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.HEALTH_FACILITIES, 'Fac')
+    }),
+    getDeaInBoundingBox: async () => ({
+      ok: true,
+      data: [...FIXTURE_DEA_DEVICES],
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.DEA_DEVICES, 'DEA')
+    }),
+    ...overrides
+  };
+}
+
+describe('RadiografiaService', () => {
+  it('builds complete radiografia for Barcelona and Girona fixture points', async () => {
+    const service = new RadiografiaService(createFakeRepo());
+
+    const bcn = await service.getRadiografia(41.3888, 2.1618, 3_000);
+    expect(bcn.abs?.code).toBe('054');
+    expect(bcn.population?.year).toBe(2026);
+    expect(bcn.primaryCare?.year).toBe(2022);
+    expect(bcn.facilities.countsByCategory.cap).toBeGreaterThanOrEqual(1);
+    expect(bcn.dea.total).toBe(1);
+    expect(bcn.dea.nearestMeters).not.toBeNull();
+    expect(bcn.waitingLists.url).toContain('llistes-espera');
+    expect(bcn.sources.abs.ok).toBe(true);
+
+    const girona = await service.getRadiografia(41.9818, 2.8237, 2_000);
+    expect(girona.abs?.code).toBe('121');
+  });
+
+  it('handles points inside Catalunya without a matching ABS polygon', async () => {
+    const service = new RadiografiaService(createFakeRepo());
+    const report = await service.getRadiografia(41.1189, 1.2445, 2_000);
+    expect(report.abs).toBeNull();
+    expect(report.population).toBeNull();
+    expect(report.primaryCare).toBeNull();
+    expect(report.dea.total).toBe(0);
+    expect(report.dea.nearestMeters).toBeNull();
+  });
+
+  it('degrades gracefully when individual datasets fail', async () => {
+    const service = new RadiografiaService(
+      createFakeRepo({
+        getAbsPopulationMap: async () => ({
+          ok: false,
+          data: null,
+          fromCache: false,
+          stale: false,
+          error: 'HTTP 503',
+          attribution: buildAttribution(DATASET_IDS.ABS_POPULATION, 'Pop')
+        }),
+        getDeaInBoundingBox: async () => {
+          throw new Error('timeout');
+        }
+      })
+    );
+
+    const report = await service.getRadiografia(41.3888, 2.1618, 3_000);
+    expect(report.abs?.code).toBe('054');
+    expect(report.population).toBeNull();
+    expect(report.dea.total).toBe(0);
+    expect(report.sources.population.ok).toBe(false);
+    expect(report.sources.population.error).toBe('HTTP 503');
+    expect(report.sources.dea.ok).toBe(false);
+    expect(report.sources.dea.error).toBe('timeout');
+    expect(report.sources.facilities.ok).toBe(true);
+  });
+
+  it('lists ABS summaries with optional region filtering', async () => {
+    const service = new RadiografiaService(createFakeRepo());
+    const all = await service.listAbsSummaries();
+    expect(all.items).toHaveLength(3);
+    expect(all.items[0]?.name).toBe('Agramunt');
+
+    const girona = await service.listAbsSummaries('girona');
+    expect(girona.items).toHaveLength(1);
+    expect(girona.items[0]?.code).toBe('121');
+  });
+});
