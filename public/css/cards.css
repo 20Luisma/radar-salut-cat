@@ -214,6 +214,17 @@
   gap: 8px;
 }
 
+.kpi-group-title {
+  margin: 14px 0 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+}
+
 .kpi-item-head {
   display: flex;
   justify-content: space-between;

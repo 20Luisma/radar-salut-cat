@@ -115,6 +115,36 @@ describe('domain normalizers', () => {
     expect(aggregatePrimaryCareIndicators('001', [])).toBeNull();
   });
 
+  it('aggregates pharmacy ratios using d2/d without multiplying by 100 and parses ESSENCIAL/digital KPIs', () => {
+    const summary = aggregatePrimaryCareIndicators('001', [
+      { any: '2022', codi_indicador: 'APEI00101', indicador: 'Despesa farmacèutica', nom_variable: 'n', sum_valor: '1836582.91' },
+      { any: '2022', codi_indicador: 'APEI00101', indicador: 'Despesa farmacèutica', nom_variable: 'd2', sum_valor: '6499' },
+      { any: '2022', codi_indicador: 'APEI00201', indicador: 'Receptes per persona', nom_variable: 'n', sum_valor: '133522' },
+      { any: '2022', codi_indicador: 'APEI00201', indicador: 'Receptes per persona', nom_variable: 'd2', sum_valor: '6499' },
+      { any: '2022', codi_indicador: 'APEI00301', indicador: 'Cost per pacient', nom_variable: 'n', sum_valor: '469310.84' },
+      { any: '2022', codi_indicador: 'APEI00301', indicador: 'Cost per pacient', nom_variable: 'd', sum_valor: '2349' },
+      { any: '2022', codi_indicador: 'APAD00301', indicador: 'Benzodiazepines', nom_variable: 'n', sum_valor: '299' },
+      { any: '2022', codi_indicador: 'APAD00301', indicador: 'Benzodiazepines', nom_variable: 'd', sum_valor: '24346' },
+      { any: '2022', codi_indicador: 'APAD00401', indicador: 'Antibiòtics', nom_variable: 'n', sum_valor: '1266' },
+      { any: '2022', codi_indicador: 'APAD00401', indicador: 'Antibiòtics', nom_variable: 'd', sum_valor: '2327' },
+      { any: '2022', codi_indicador: 'APEE00401', indicador: 'Tensió arterial', nom_variable: 'n', sum_valor: '4327' },
+      { any: '2022', codi_indicador: 'APEE00401', indicador: 'Tensió arterial', nom_variable: 'd', sum_valor: '7308' },
+      { any: '2022', codi_indicador: 'APTI00101', indicador: 'eConsulta', nom_variable: 'n', sum_valor: '13608' },
+      { any: '2022', codi_indicador: 'APTI00101', indicador: 'eConsulta', nom_variable: 'd', sum_valor: '60982' },
+      { any: '2022', codi_indicador: 'APTI00201', indicador: 'La Meva Salut', nom_variable: 'n', sum_valor: '3109' },
+      { any: '2022', codi_indicador: 'APTI00201', indicador: 'La Meva Salut', nom_variable: 'd', sum_valor: '6499' }
+    ]);
+    const byCode = new Map(summary?.indicators.map((item) => [item.code, item]) ?? []);
+    expect(byCode.get('APEI00101')).toMatchObject({ unit: '€', value: 282.59 });
+    expect(byCode.get('APEI00201')).toMatchObject({ unit: 'Receptes', value: 20.55 });
+    expect(byCode.get('APEI00301')).toMatchObject({ unit: '€', value: 199.79 });
+    expect(byCode.get('APAD00301')).toMatchObject({ unit: '%', value: 1.23 });
+    expect(byCode.get('APAD00401')).toMatchObject({ unit: '%', value: 54.4 });
+    expect(byCode.get('APEE00401')).toMatchObject({ unit: '%', value: 59.21 });
+    expect(byCode.get('APTI00101')).toMatchObject({ unit: '%', value: 22.31 });
+    expect(byCode.get('APTI00201')).toMatchObject({ unit: '%', value: 47.84 });
+  });
+
   it('classifies facility categories, extracts schedules, and parses facilities', () => {
     expect(classifyFacilityCategory("Salut|Centres sanitaris|1. Centres d'atenció primària (CAP)|")).toBe('cap');
     expect(classifyFacilityCategory('Salut|Centres sanitaris|2. Centres amb atenció continuada|')).toBe('cuap');

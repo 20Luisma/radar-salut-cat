@@ -120,7 +120,22 @@ const STRINGS = {
     ind_APEE00101: 'Cobertura vacunal infantil',
     ind_APEE00103: 'Cobertura vacunal grip 60+',
     ind_APEE00202: 'Bon control diabetis tipus 2',
-    ind_APAD00201: 'Pacients polimedicats (>10)'
+    ind_APEE00401: 'Bon control tensió arterial',
+    ind_APAD00201: 'Pacients polimedicats (>10)',
+    ind_APAD00301: 'Ús inadequat benzodiazepines (ESSENCIAL)',
+    ind_APAD00401: 'Ús inadequat antibiòtics en faringitis (ESSENCIAL)',
+    ind_APEI00101: 'Despesa farmacèutica pública / hab.',
+    ind_APEI00201: 'Receptes per persona',
+    ind_APEI00301: 'Cost farmacèutic / pacient tractat',
+    ind_APTI00101: 'Ús d’eConsulta (usuaris)',
+    ind_APTI00201: 'Ús de La Meva Salut (usuaris)',
+    pcGroupActivity: 'Activitat i població',
+    pcGroupPharmacy: 'Farmàcia i cost farmacèutic ({year})',
+    pcGroupClinical: 'Qualitat clínica i projecte ESSENCIAL',
+    pcGroupDigital: 'Salut digital del barri',
+    pharmacyRecipesUnit: 'receptes/any',
+    pharmacyCostUnit: '€ / pacient',
+    catAvgSimple: 'Mitjana CAT: {avg}'
   },
   es: {
     pageTitle: 'Radar Salut CAT — Radiografía territorial de salud pública en Catalunya',
@@ -243,7 +258,22 @@ const STRINGS = {
     ind_APEE00101: 'Cobertura vacunal infantil',
     ind_APEE00103: 'Cobertura vacunal gripe 60+',
     ind_APEE00202: 'Buen control diabetes tipo 2',
-    ind_APAD00201: 'Pacientes polimedicados (>10)'
+    ind_APEE00401: 'Buen control tensión arterial',
+    ind_APAD00201: 'Pacientes polimedicados (>10)',
+    ind_APAD00301: 'Uso inadecuado benzodiazepinas (ESSENCIAL)',
+    ind_APAD00401: 'Uso inadecuado antibióticos en faringitis (ESSENCIAL)',
+    ind_APEI00101: 'Gasto farmacéutico público / hab.',
+    ind_APEI00201: 'Recetas por persona',
+    ind_APEI00301: 'Coste farmacéutico / paciente tratado',
+    ind_APTI00101: 'Uso de eConsulta (usuarios)',
+    ind_APTI00201: 'Uso de La Meva Salut (usuarios)',
+    pcGroupActivity: 'Actividad y población',
+    pcGroupPharmacy: 'Farmacia y coste farmacéutico ({year})',
+    pcGroupClinical: 'Calidad clínica y proyecto ESSENCIAL',
+    pcGroupDigital: 'Salud digital del barrio',
+    pharmacyRecipesUnit: 'recetas/año',
+    pharmacyCostUnit: '€ / paciente',
+    catAvgSimple: 'Media CAT: {avg}'
   }
 };
 

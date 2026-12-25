@@ -58,9 +58,17 @@ export type PrimaryCareIndicatorCode =
   | 'APEE00101'
   | 'APEE00103'
   | 'APEE00202'
-  | 'APAD00201';
+  | 'APEE00401'
+  | 'APAD00201'
+  | 'APAD00301'
+  | 'APAD00401'
+  | 'APEI00101'
+  | 'APEI00201'
+  | 'APEI00301'
+  | 'APTI00101'
+  | 'APTI00201';
 
-export type PrimaryCareUnit = '%' | 'Persones' | '€';
+export type PrimaryCareUnit = '%' | 'Persones' | '€' | 'Receptes';
 
 export interface PrimaryCareIndicator {
   code: PrimaryCareIndicatorCode;

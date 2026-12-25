@@ -100,7 +100,15 @@ export const FIXTURE_PRIMARY_CARE: Readonly<Record<string, PrimaryCareSummary>> 
       { code: 'APEE00101', name: 'Cobertura vacunal de la població infantil', year: 2022, unit: '%', value: 93.4, numerator: 2802, denominator: 3000 },
       { code: 'APEE00103', name: 'Cobertura vacunal antigripal 60+', year: 2022, unit: '%', value: 58.1, numerator: 4648, denominator: 8000 },
       { code: 'APEE00202', name: 'Bon control diabetis mellitus tipus 2', year: 2022, unit: '%', value: 54.6, numerator: 983, denominator: 1800 },
-      { code: 'APAD00201', name: 'Pacients polimedicats (>10 principis actius)', year: 2022, unit: '%', value: 4.8, numerator: 1168, denominator: 24327 }
+      { code: 'APEE00401', name: 'Bon control tensió arterial', year: 2022, unit: '%', value: 58.2, numerator: 3201, denominator: 5500 },
+      { code: 'APAD00201', name: 'Pacients polimedicats (>10 principis actius)', year: 2022, unit: '%', value: 4.8, numerator: 1168, denominator: 24327 },
+      { code: 'APAD00301', name: 'Ús inadequat de benzodiazepines en ansietat', year: 2022, unit: '%', value: 0.9, numerator: 180, denominator: 20000 },
+      { code: 'APAD00401', name: "Ús inadequat d'antibiòtics en faringitis en adults", year: 2022, unit: '%', value: 48.5, numerator: 970, denominator: 2000 },
+      { code: 'APEI00101', name: 'Despesa farmacèutica pública', year: 2022, unit: '€', value: 215.4, numerator: 6849720, denominator: 31800 },
+      { code: 'APEI00201', name: 'Receptes per persona', year: 2022, unit: 'Receptes', value: 17.8, numerator: 566040, denominator: 31800 },
+      { code: 'APEI00301', name: 'Cost per pacient tractat', year: 2022, unit: '€', value: 162.3, numerator: 1623000, denominator: 10000 },
+      { code: 'APTI00101', name: "Utilització de l'eConsulta (usuaris)", year: 2022, unit: '%', value: 36.4, numerator: 36400, denominator: 100000 },
+      { code: 'APTI00201', name: 'Utilització de La Meva Salut (usuaris)', year: 2022, unit: '%', value: 64.2, numerator: 20416, denominator: 31800 }
     ]
   },
   '121': {
@@ -115,7 +123,15 @@ export const FIXTURE_PRIMARY_CARE: Readonly<Record<string, PrimaryCareSummary>> 
       { code: 'APEE00101', name: 'Cobertura vacunal de la població infantil', year: 2022, unit: '%', value: 94.2, numerator: 2261, denominator: 2400 },
       { code: 'APEE00103', name: 'Cobertura vacunal antigripal 60+', year: 2022, unit: '%', value: 61.3, numerator: 3678, denominator: 6000 },
       { code: 'APEE00202', name: 'Bon control diabetis mellitus tipus 2', year: 2022, unit: '%', value: 57.2, numerator: 744, denominator: 1300 },
-      { code: 'APAD00201', name: 'Pacients polimedicats (>10 principis actius)', year: 2022, unit: '%', value: 4.5, numerator: 858, denominator: 19063 }
+      { code: 'APEE00401', name: 'Bon control tensió arterial', year: 2022, unit: '%', value: 60.1, numerator: 2404, denominator: 4000 },
+      { code: 'APAD00201', name: 'Pacients polimedicats (>10 principis actius)', year: 2022, unit: '%', value: 4.5, numerator: 858, denominator: 19063 },
+      { code: 'APAD00301', name: 'Ús inadequat de benzodiazepines en ansietat', year: 2022, unit: '%', value: 0.72, numerator: 108, denominator: 15000 },
+      { code: 'APAD00401', name: "Ús inadequat d'antibiòtics en faringitis en adults", year: 2022, unit: '%', value: 51.2, numerator: 768, denominator: 1500 },
+      { code: 'APEI00101', name: 'Despesa farmacèutica pública', year: 2022, unit: '€', value: 228.6, numerator: 5509260, denominator: 24100 },
+      { code: 'APEI00201', name: 'Receptes per persona', year: 2022, unit: 'Receptes', value: 18.6, numerator: 448260, denominator: 24100 },
+      { code: 'APEI00301', name: 'Cost per pacient tractat', year: 2022, unit: '€', value: 168.9, numerator: 1351200, denominator: 8000 },
+      { code: 'APTI00101', name: "Utilització de l'eConsulta (usuaris)", year: 2022, unit: '%', value: 33.8, numerator: 27040, denominator: 80000 },
+      { code: 'APTI00201', name: 'Utilització de La Meva Salut (usuaris)', year: 2022, unit: '%', value: 59.5, numerator: 14340, denominator: 24100 }
     ]
   },
   '001': {
@@ -130,7 +146,15 @@ export const FIXTURE_PRIMARY_CARE: Readonly<Record<string, PrimaryCareSummary>> 
       { code: 'APEE00101', name: 'Cobertura vacunal de la població infantil', year: 2022, unit: '%', value: 95.0, numerator: 570, denominator: 600 },
       { code: 'APEE00103', name: 'Cobertura vacunal antigripal 60+', year: 2022, unit: '%', value: 63.0, numerator: 1008, denominator: 1600 },
       { code: 'APEE00202', name: 'Bon control diabetis mellitus tipus 2', year: 2022, unit: '%', value: 58.5, numerator: 234, denominator: 400 },
-      { code: 'APAD00201', name: 'Pacients polimedicats (>10 principis actius)', year: 2022, unit: '%', value: 5.1, numerator: 270, denominator: 5290 }
+      { code: 'APEE00401', name: 'Bon control tensió arterial', year: 2022, unit: '%', value: 59.2, numerator: 4327, denominator: 7308 },
+      { code: 'APAD00201', name: 'Pacients polimedicats (>10 principis actius)', year: 2022, unit: '%', value: 5.1, numerator: 270, denominator: 5290 },
+      { code: 'APAD00301', name: 'Ús inadequat de benzodiazepines en ansietat', year: 2022, unit: '%', value: 1.23, numerator: 299, denominator: 24346 },
+      { code: 'APAD00401', name: "Ús inadequat d'antibiòtics en faringitis en adults", year: 2022, unit: '%', value: 54.4, numerator: 1266, denominator: 2327 },
+      { code: 'APEI00101', name: 'Despesa farmacèutica pública', year: 2022, unit: '€', value: 282.59, numerator: 1836582.91, denominator: 6499 },
+      { code: 'APEI00201', name: 'Receptes per persona', year: 2022, unit: 'Receptes', value: 20.55, numerator: 133522, denominator: 6499 },
+      { code: 'APEI00301', name: 'Cost per pacient tractat', year: 2022, unit: '€', value: 199.79, numerator: 469310.84, denominator: 2349 },
+      { code: 'APTI00101', name: "Utilització de l'eConsulta (usuaris)", year: 2022, unit: '%', value: 22.31, numerator: 13608, denominator: 60982 },
+      { code: 'APTI00201', name: 'Utilització de La Meva Salut (usuaris)', year: 2022, unit: '%', value: 47.84, numerator: 3109, denominator: 6499 }
     ]
   }
 };
@@ -229,7 +253,15 @@ export const FIXTURE_PRIMARY_CARE_CATALUNYA: PrimaryCareSummary = {
     { code: 'APEE00101', name: 'Cobertura vacunal infantil', year: 2022, unit: '%', value: 90.41, numerator: 9582069, denominator: 10598396 },
     { code: 'APEE00103', name: 'Cobertura vacunal grip 60+', year: 2022, unit: '%', value: 33.81, numerator: 2206476, denominator: 6525026 },
     { code: 'APEE00202', name: 'Bon control diabetis tipus 2', year: 2022, unit: '%', value: 67.29, numerator: 2845666, denominator: 4229142 },
-    { code: 'APAD00201', name: 'Pacients polimedicats (>10)', year: 2022, unit: '%', value: 3.91, numerator: 299537, denominator: 7653253 }
+    { code: 'APEE00401', name: 'Bon control tensió arterial', year: 2022, unit: '%', value: 56.28, numerator: 3891094, denominator: 6914371 },
+    { code: 'APAD00201', name: 'Pacients polimedicats (>10)', year: 2022, unit: '%', value: 3.91, numerator: 299537, denominator: 7653253 },
+    { code: 'APAD00301', name: 'Ús inadequat de benzodiazepines en ansietat', year: 2022, unit: '%', value: 0.77, numerator: 185340, denominator: 24147689 },
+    { code: 'APAD00401', name: "Ús inadequat d'antibiòtics en faringitis en adults", year: 2022, unit: '%', value: 52.93, numerator: 1507333, denominator: 2848033 },
+    { code: 'APEI00101', name: 'Despesa farmacèutica pública', year: 2022, unit: '€', value: 237.72, numerator: 1828372039, denominator: 7691387 },
+    { code: 'APEI00201', name: 'Receptes per persona', year: 2022, unit: 'Receptes', value: 19.45, numerator: 150570762, denominator: 7741983 },
+    { code: 'APEI00301', name: 'Cost per pacient tractat', year: 2022, unit: '€', value: 172.09, numerator: 449279861, denominator: 2610733 },
+    { code: 'APTI00101', name: "Utilització de l'eConsulta (usuaris)", year: 2022, unit: '%', value: 30.99, numerator: 18721977, denominator: 60421794 },
+    { code: 'APTI00201', name: 'Utilització de La Meva Salut (usuaris)', year: 2022, unit: '%', value: 56.76, numerator: 4343693, denominator: 7653253 }
   ]
 };
 

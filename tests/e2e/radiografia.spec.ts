@@ -44,6 +44,7 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#card-primary-care')).toContainText('2022');
     await expect(page.locator('#card-primary-care')).toContainText('CAT');
     await expect(page.locator('#card-primary-care')).toContainText('€/any');
+    await expect(page.locator('#card-primary-care')).toContainText('receptes/any');
     await expect(page.locator('#card-facilities')).toContainText('CAP Roger de Flor');
     await expect(page.locator('#card-waiting-lists a')).toHaveAttribute('href', /llistes-espera/);
 
@@ -59,6 +60,11 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#panel-guide')).toContainText('Por encima de la media');
     await expect(page.locator('#panel-guide a')).toHaveAttribute('href', /lamevasalut\.gencat\.cat/);
     await expect(page.locator('#card-primary-care')).toContainText('€/año');
+    await expect(page.locator('#card-primary-care')).toContainText('recetas/año');
+    await expect(page.locator('#card-primary-care')).toContainText('benzodiazepinas');
+    await expect(page.locator('#card-primary-care')).toContainText('antibióticos');
+    await expect(page.locator('#card-primary-care')).toContainText('eConsulta');
+    await expect(page.locator('#card-primary-care')).toContainText('La Meva Salut');
     await expect(page.locator('#card-primary-care')).toContainText('no incluye hospitales ni farmacia');
     const bodyTextEs = await page.locator('body').innerText();
     expect(bodyTextEs).not.toMatch(/\b(buscá|hacé|podés|tenés|querés|tocá)\b/i);
