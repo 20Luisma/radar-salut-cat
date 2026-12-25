@@ -61,6 +61,20 @@ describe('HTTP server bootstrap & security', () => {
     expect(await llms.text()).toContain('Radar Salut CAT');
   });
 
+  it('serves vendored Leaflet assets and blocks traversal attempts', async () => {
+    const baseUrl = await startTestServer();
+
+    const js = await fetch(`${baseUrl}/vendor/leaflet/leaflet.js`);
+    expect(js.status).toBe(200);
+    expect(js.headers.get('content-type')).toBe('application/javascript; charset=utf-8');
+
+    const css = await fetch(`${baseUrl}/vendor/leaflet/leaflet.css`);
+    expect(css.status).toBe(200);
+    expect(css.headers.get('content-type')).toBe('text/css; charset=utf-8');
+
+    expect((await fetch(`${baseUrl}/vendor/leaflet/../package.json`)).status).toBe(404);
+  });
+
   it('rejects non-GET methods, blocks path traversal/dotfiles, and returns 404', async () => {
     const baseUrl = await startTestServer();
 

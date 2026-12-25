@@ -3,45 +3,193 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Radar Salut CAT — Dades obertes de salut pública a Catalunya</title>
+    <title>Radar Salut CAT — Radiografia territorial de salut pública a Catalunya</title>
     <meta
       name="description"
-      content="Radiografia territorial de CAP/ABS, recursos sanitaris i desfibril·ladors a Catalunya amb dades obertes oficials."
+      content="Visor independent i obert de CAP/ABS, indicadors de la Central de Resultats, centres sanitaris i desfibril·ladors (DEA) a Catalunya amb dades oficials CC BY 4.0."
     />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/css/tokens.css" />
     <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/cards.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main-content" data-i18n="skipToContent">Salta al contingut principal</a>
+
     <header class="topbar" role="banner">
-      <div class="brand">
-        <span class="brand-badge" aria-hidden="true">CAT</span>
-        <div>
-          <h1>Radar Salut CAT</h1>
-          <p class="subtitle">
-            Indicadors públics de CAP/ABS, centres sanitaris i desfibril·ladors (DEA) a Catalunya
-          </p>
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-badge" aria-hidden="true">+CAT</span>
+          <div>
+            <h1>Radar Salut CAT</h1>
+            <p class="subtitle" data-i18n="subtitle">
+              Indicadors públics de CAP/ABS, centres sanitaris i desfibril·ladors (DEA) a Catalunya
+            </p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="lang-switch" role="group" data-i18n-aria-label="langGroupLabel" aria-label="Selector d'idioma">
+            <button type="button" id="btn-lang-ca" class="chip-btn" aria-pressed="true">CA</button>
+            <button type="button" id="btn-lang-es" class="chip-btn" aria-pressed="false">ES</button>
+          </div>
+          <button
+            type="button"
+            id="btn-theme"
+            class="chip-btn"
+            aria-pressed="false"
+            data-i18n="themeDark"
+          >
+            Fosc
+          </button>
+          <span id="health-status" class="status-pill" aria-live="polite">Verificant servei...</span>
         </div>
       </div>
     </header>
 
-    <main class="container" id="main-content">
-      <section class="hero-card" aria-labelledby="status-heading">
-        <h2 id="status-heading">Plataforma en preparació (Bootstrap ITV 7/7)</h2>
-        <p>
-          Visor independent i open-source basat exclusivament en dades obertes oficials de la
-          Generalitat de Catalunya (Transparència Catalunya / Departament de Salut, llicència CC BY 4.0).
-        </p>
-        <p id="health-status" class="status-pill" aria-live="polite">Verificant servei...</p>
+    <section class="controls-bar" aria-labelledby="search-section-heading">
+      <h2 id="search-section-heading" class="sr-only" data-i18n="searchHeading">Cerca territorial</h2>
+      <div class="controls-inner">
+        <form id="search-form" class="search-form" novalidate>
+          <label for="search-input" data-i18n="searchLabel">Cerca municipi, ABS o centre</label>
+          <div class="search-row">
+            <input
+              id="search-input"
+              type="search"
+              autocomplete="off"
+              data-i18n-placeholder="searchPlaceholder"
+              placeholder="Ex: Eixample, Girona, Agramunt, CAP..."
+            />
+            <button type="submit" id="btn-search" class="btn-primary" data-i18n="searchButton">
+              Cerca
+            </button>
+          </div>
+          <ul
+            id="search-results"
+            class="search-results"
+            role="listbox"
+            data-i18n-aria-label="searchResultsLabel"
+            aria-label="Resultats de la cerca"
+            hidden
+          ></ul>
+        </form>
+
+        <div class="control-field">
+          <label for="radius-select" data-i18n="radiusLabel">Radi</label>
+          <select id="radius-select">
+            <option value="1000">1 km</option>
+            <option value="2000" selected>2 km</option>
+            <option value="5000">5 km</option>
+            <option value="10000">10 km</option>
+          </select>
+        </div>
+
+        <button type="button" id="btn-geolocate" class="btn-secondary" data-i18n="geolocateButton">
+          La meva ubicació
+        </button>
+
+        <div class="preset-group" role="group" data-i18n-aria-label="presetsLabel" aria-label="Zones ràpides">
+          <button
+            type="button"
+            class="preset-chip"
+            data-preset-lat="41.3888"
+            data-preset-lng="2.1618"
+            data-preset-label="Barcelona · Eixample"
+          >
+            Barcelona · Eixample
+          </button>
+          <button
+            type="button"
+            class="preset-chip"
+            data-preset-lat="41.9818"
+            data-preset-lng="2.8237"
+            data-preset-label="Girona · Centre"
+          >
+            Girona · Centre
+          </button>
+          <button
+            type="button"
+            class="preset-chip"
+            data-preset-lat="41.7875"
+            data-preset-lng="1.0977"
+            data-preset-label="Agramunt"
+          >
+            Agramunt
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <main id="main-content" class="workspace-grid">
+      <section class="map-panel" aria-labelledby="map-heading">
+        <div class="panel-header">
+          <h2 id="map-heading" data-i18n="mapHeading">Mapa sanitari interactiu</h2>
+          <p class="panel-hint" data-i18n="mapHint">
+            Fes clic en qualsevol punt de Catalunya per generar la radiografia territorial.
+          </p>
+        </div>
+        <div
+          id="map"
+          class="map-canvas"
+          role="region"
+          data-i18n-aria-label="mapAriaLabel"
+          aria-label="Mapa sanitari de Catalunya"
+        ></div>
+        <div class="layer-controls" role="group" data-i18n-aria-label="layersLabel" aria-label="Capes del mapa">
+          <label class="layer-toggle" for="layer-cap">
+            <input id="layer-cap" type="checkbox" checked />
+            <span class="swatch swatch-cap" aria-hidden="true"></span>
+            <span data-i18n="layerCap">CAP</span>
+          </label>
+          <label class="layer-toggle" for="layer-cuap">
+            <input id="layer-cuap" type="checkbox" checked />
+            <span class="swatch swatch-cuap" aria-hidden="true"></span>
+            <span data-i18n="layerCuap">CUAP / Continuada</span>
+          </label>
+          <label class="layer-toggle" for="layer-hospital">
+            <input id="layer-hospital" type="checkbox" checked />
+            <span class="swatch swatch-hospital" aria-hidden="true"></span>
+            <span data-i18n="layerHospital">Hospitals</span>
+          </label>
+          <label class="layer-toggle" for="layer-dea">
+            <input id="layer-dea" type="checkbox" checked />
+            <span class="swatch swatch-dea" aria-hidden="true"></span>
+            <span data-i18n="layerDea">DEA</span>
+          </label>
+        </div>
+      </section>
+
+      <section
+        id="report-panel"
+        class="report-panel"
+        aria-live="polite"
+        aria-labelledby="report-heading"
+      >
+        <div class="panel-header">
+          <h2 id="report-heading" data-i18n="reportHeading">Radiografia territorial</h2>
+          <p id="report-banner" class="report-banner" data-i18n="loadingReport">Carregant dades oficials...</p>
+        </div>
+
+        <div id="card-abs" class="data-card"></div>
+        <div id="card-primary-care" class="data-card"></div>
+        <div id="card-facilities" class="data-card"></div>
+        <div id="card-dea" class="data-card"></div>
+        <div id="card-waiting-lists" class="data-card"></div>
+        <div id="card-sources" class="data-card"></div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>
-        Avís: aquesta aplicació és independent i no ofereix consell mèdic ni diagnòstics. Projecte
-        obert per CREAWEBES ·
+      <p data-i18n="footerDisclaimer">
+        Avís legal: Radar Salut CAT és un visor independent i open-source (CREAWEBES · llicència MIT). No ofereix consell mèdic ni diagnòstics. Fonts oficials Generalitat de Catalunya / CatSalut (CC BY 4.0).
+      </p>
+      <p class="footer-links">
         <a href="/llms.txt">llms.txt</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/20Luisma/radar-salut-cat" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a>
       </p>
     </footer>
 
+    <script src="/vendor/leaflet/leaflet.js"></script>
     <script type="module" src="/js/app.js"></script>
   </body>
 </html>
