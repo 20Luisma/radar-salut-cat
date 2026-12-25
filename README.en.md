@@ -76,6 +76,18 @@ flowchart LR
 - `get_health_radiografia` (`lat`, `lng`, `radiusMeters?`)
 - `list_catalunya_abs` (`region?`)
 
+**Remote MCP client configuration (`io.github.20Luisma/radar-salut-cat`, manifest in [`server.json`](server.json)):**
+
+```json
+{
+  "mcpServers": {
+    "radar-salut-cat": {
+      "url": "https://salut.creawebes.com/mcp"
+    }
+  }
+}
+```
+
 ## Verified official sources (CC BY 4.0)
 
 - [Central de Resultats — Primary Care (`tt92-bngg`)](https://analisi.transparenciacatalunya.cat/d/tt92-bngg)
