@@ -54,6 +54,8 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#region-select')).toBeVisible();
     await expect(page.locator('#location-select')).toBeVisible();
     await expect(page.locator('#location-select option', { hasText: 'Girona - Centre' })).toHaveCount(1);
+    const locationOptionsText = await page.locator('#location-select').innerText();
+    expect(locationOptionsText).not.toContain('(ABS ');
 
     // Filter by health region Girona and select ABS Girona - Centre from dropdown.
     await page.locator('#region-select').selectOption('Girona');

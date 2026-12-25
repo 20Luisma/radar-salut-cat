@@ -21,6 +21,7 @@ import type { JsonDiskCache } from '../cache/jsonCache.js';
 import type { AppConfig } from '../config.js';
 import {
   FIXTURE_ABS_AREAS,
+  FIXTURE_ABS_DISPLAY_NAMES,
   FIXTURE_ABS_POPULATION,
   FIXTURE_DEA_DEVICES,
   FIXTURE_FACILITIES,
@@ -38,6 +39,7 @@ import { escapeSoqlLiteral, type SocrataClient } from './socrataClient.js';
 
 export interface SalutRepository {
   getAbsAreas(): Promise<RepositoryResult<AbsArea[]>>;
+  getAbsDisplayNames(): Promise<RepositoryResult<Record<string, string>>>;
   getAbsPopulationMap(): Promise<RepositoryResult<Record<string, AbsPopulation>>>;
   getPrimaryCareByAbs(absCode: string): Promise<RepositoryResult<PrimaryCareSummary | null>>;
   getPrimaryCareCatalunyaBenchmark(): Promise<RepositoryResult<PrimaryCareSummary | null>>;
@@ -131,6 +133,45 @@ export class SalutDataRepository implements SalutRepository {
       }
       return areas;
     });
+  }
+
+  async getAbsDisplayNames(): Promise<RepositoryResult<Record<string, string>>> {
+    const attribution = buildAttribution(
+      DATASET_IDS.PRIMARY_CARE,
+      'Central de Resultats — Noms oficials EAP/ABS (AQuAS)'
+    );
+    if (this.config.offlineFixtures) {
+      return {
+        ok: true,
+        data: { ...FIXTURE_ABS_DISPLAY_NAMES },
+        fromCache: false,
+        stale: false,
+        attribution
+      };
+    }
+    return this.fetchWithCache(
+      'abs_display_names_v1',
+      CACHE_TTL_MS.ABS_AREAS,
+      attribution,
+      async () => {
+        const rows = await this.client.query(DATASET_IDS.PRIMARY_CARE, {
+          select: 'distinct codi_abs_c,up_c,abs_c',
+          where: "any='2022' AND codi_indicador='APDG00101'",
+          limit: 500
+        });
+        const map: Record<string, string> = {};
+        for (const row of rows) {
+          const code = normalizeAbsCode(row['codi_abs_c']);
+          const upRaw = typeof row['up_c'] === 'string' ? row['up_c'].trim() : '';
+          const absRaw = typeof row['abs_c'] === 'string' ? row['abs_c'].trim() : '';
+          const chosen = upRaw || absRaw;
+          if (code && chosen) {
+            map[code] = chosen;
+          }
+        }
+        return map;
+      }
+    );
   }
 
   async getAbsPopulationMap(): Promise<RepositoryResult<Record<string, AbsPopulation>>> {

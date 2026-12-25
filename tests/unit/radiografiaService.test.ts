@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { formatMunicipalityName } from '../../src/application/locationCatalog.js';
+import {
+  buildSelectableLocations,
+  formatEapDisplayName,
+  formatMunicipalityName,
+  humanizeAbsLabel,
+  isCrypticAbsName
+} from '../../src/application/locationCatalog.js';
 import { RadiografiaService } from '../../src/application/radiografiaService.js';
 import {
   FIXTURE_ABS_AREAS,
+  FIXTURE_ABS_DISPLAY_NAMES,
   FIXTURE_ABS_POPULATION,
   FIXTURE_DEA_DEVICES,
   FIXTURE_FACILITIES,
@@ -20,6 +27,13 @@ function createFakeRepo(overrides: Partial<SalutRepository> = {}): SalutReposito
       fromCache: false,
       stale: false,
       attribution: buildAttribution(DATASET_IDS.ABS_AREAS, 'ABS')
+    }),
+    getAbsDisplayNames: async () => ({
+      ok: true,
+      data: { ...FIXTURE_ABS_DISPLAY_NAMES },
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.PRIMARY_CARE, 'EAP')
     }),
     getAbsPopulationMap: async () => ({
       ok: true,
@@ -135,6 +149,35 @@ describe('RadiografiaService', () => {
     expect(formatMunicipalityName('CORNELLÀ DE LLOBREGAT')).toBe('Cornellà de Llobregat');
     expect(formatMunicipalityName("L'HOSPITALET DE LLOBREGAT")).toBe("L'Hospitalet de Llobregat");
     expect(formatMunicipalityName('   ')).toBe('');
+
+    expect(isCrypticAbsName('Barcelona - 07D')).toBe(true);
+    expect(isCrypticAbsName('Sabadell - 3B')).toBe(true);
+    expect(isCrypticAbsName('Cornellà de Llobregat - 2')).toBe(true);
+    expect(isCrypticAbsName('Esparreguera')).toBe(false);
+    expect(humanizeAbsLabel('Barcelona - 07D', ['Consultori Test', 'CAP Roger de Flor'])).toBe(
+      'Barcelona — CAP Roger de Flor / Consultori Test'
+    );
+    expect(humanizeAbsLabel('Esparreguera', ['CAP Esparreguera'])).toBe('Esparreguera');
+    expect(humanizeAbsLabel('Barcelona - 07D', [])).toBe('Barcelona - 07D');
+
+    expect(formatEapDisplayName('EAP Barcelona 1A - Barceloneta')).toBe('Barcelona — Barceloneta');
+    expect(formatEapDisplayName('EAP Cornellà de Llobregat 2 -St Ildefons')).toBe(
+      'Cornellà de Llobregat — St Ildefons'
+    );
+    expect(formatEapDisplayName('EAP Agramunt')).toBe('Agramunt');
+    expect(formatEapDisplayName('   ')).toBe('');
+
+    const crypticAreas = FIXTURE_ABS_AREAS.map((area) =>
+      area.code === '054' ? { ...area, name: 'Barcelona - 07D' } : area
+    );
+    const humanized = buildSelectableLocations(crypticAreas, FIXTURE_FACILITIES);
+    expect(humanized.items.find((item) => item.id === 'abs:054')?.label).toBe(
+      'Barcelona — CAP Roger de Flor'
+    );
+    const fromEap = buildSelectableLocations(crypticAreas, FIXTURE_FACILITIES, {
+      '054': 'EAP Barcelona 7D - Lisboa'
+    });
+    expect(fromEap.items.find((item) => item.id === 'abs:054')?.label).toBe('Barcelona — Lisboa');
 
     const service = new RadiografiaService(createFakeRepo());
     const catalog = await service.listSelectableLocations();
