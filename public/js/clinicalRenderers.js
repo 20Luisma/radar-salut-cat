@@ -1,5 +1,5 @@
 import { t } from './i18n.js';
-import { clearNode, el, formatMeters, formatNumber, makeStatBox } from './renderers.js';
+import { clearNode, el, formatMeters, formatNumber, makeStatBox, noTranslate } from './renderers.js';
 
 function makeDeltaPill(delta, unit, lang, lowerIsBetter = false) {
   const sign = delta > 0 ? '+' : '';
@@ -9,10 +9,12 @@ function makeDeltaPill(delta, unit, lang, lowerIsBetter = false) {
   return el('span', `delta-pill ${cls}`, `${sign}${formatNumber(delta, lang)} ${unit}`);
 }
 
-function makeQaTile(className, label, name, metaLines) {
+function makeQaTile(className, label, name, metaLines, isProperNoun = false) {
   const tile = el('div', `qa-tile ${className}`);
   tile.appendChild(el('span', 'qa-label', label));
-  tile.appendChild(el('span', 'qa-name', name));
+  const nameNode = el('span', 'qa-name', name);
+  if (isProperNoun) noTranslate(nameNode);
+  tile.appendChild(nameNode);
   for (const line of metaLines) {
     if (line) tile.appendChild(el('span', 'qa-meta', line));
   }
@@ -28,34 +30,46 @@ export function renderQuickAccessCard(container, report, lang) {
 
   const cap = nearest.cap;
   grid.appendChild(
-    makeQaTile('qa-cap', t(lang, 'qaCap'), cap ? cap.name : t(lang, 'qaNone'), [
-      cap ? formatMeters(cap.distanceMeters) : '',
-      cap?.phone || ''
-    ])
+    makeQaTile(
+      'qa-cap',
+      t(lang, 'qaCap'),
+      cap ? cap.name : t(lang, 'qaNone'),
+      [cap ? formatMeters(cap.distanceMeters) : '', cap?.phone || ''],
+      Boolean(cap)
+    )
   );
 
   const cuap = nearest.cuap;
   grid.appendChild(
-    makeQaTile('qa-cuap', t(lang, 'qaCuap'), cuap ? cuap.name : t(lang, 'qaNone'), [
-      cuap ? formatMeters(cuap.distanceMeters) : '',
-      cuap?.phone || ''
-    ])
+    makeQaTile(
+      'qa-cuap',
+      t(lang, 'qaCuap'),
+      cuap ? cuap.name : t(lang, 'qaNone'),
+      [cuap ? formatMeters(cuap.distanceMeters) : '', cuap?.phone || ''],
+      Boolean(cuap)
+    )
   );
 
   const hospital = nearest.hospital;
   grid.appendChild(
-    makeQaTile('qa-hospital', t(lang, 'qaHospital'), hospital ? hospital.name : t(lang, 'qaNone'), [
-      hospital ? formatMeters(hospital.distanceMeters) : '',
-      hospital?.phone || ''
-    ])
+    makeQaTile(
+      'qa-hospital',
+      t(lang, 'qaHospital'),
+      hospital ? hospital.name : t(lang, 'qaNone'),
+      [hospital ? formatMeters(hospital.distanceMeters) : '', hospital?.phone || ''],
+      Boolean(hospital)
+    )
   );
 
   const topDea = report.dea?.items?.[0] || null;
   grid.appendChild(
-    makeQaTile('qa-dea', t(lang, 'qaDea'), topDea ? topDea.centerName : t(lang, 'qaNone'), [
-      topDea ? formatMeters(topDea.distanceMeters) : '',
-      topDea?.physicalSpace || ''
-    ])
+    makeQaTile(
+      'qa-dea',
+      t(lang, 'qaDea'),
+      topDea ? topDea.centerName : t(lang, 'qaNone'),
+      [topDea ? formatMeters(topDea.distanceMeters) : '', topDea?.physicalSpace || ''],
+      Boolean(topDea)
+    )
   );
 
   container.appendChild(grid);

@@ -48,12 +48,16 @@ function parseInitialUrlState() {
   const rawRadius = Number(params.get('radius'));
   const radiusMeters = ALLOWED_RADII.includes(rawRadius) ? rawRadius : 2000;
   const rawLang = params.get('lang');
+  const savedLang = readPref('rsc-lang', '');
+  const browserPrefersEs = (navigator.language || '').toLowerCase().startsWith('es');
   const lang =
     rawLang === 'es' || rawLang === 'ca'
       ? rawLang
-      : readPref('rsc-lang', 'ca') === 'es'
-        ? 'es'
-        : 'ca';
+      : savedLang === 'es' || savedLang === 'ca'
+        ? savedLang
+        : browserPrefersEs
+          ? 'es'
+          : 'ca';
 
   return {
     point: hasValidPoint ? { lat: rawLat, lng: rawLng } : { ...DEFAULT_POINT },

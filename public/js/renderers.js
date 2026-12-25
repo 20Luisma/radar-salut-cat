@@ -7,6 +7,12 @@ export function el(tag, className, text) {
   return node;
 }
 
+export function noTranslate(node) {
+  node.setAttribute('translate', 'no');
+  node.classList.add('notranslate');
+  return node;
+}
+
 export function clearNode(node) {
   while (node.firstChild) {
     node.removeChild(node.firstChild);
@@ -36,11 +42,17 @@ export function renderAbsCard(container, report, lang) {
     container.appendChild(el('p', 'item-meta', t(lang, 'absNotFound')));
     return;
   }
-  container.appendChild(el('p', '', report.abs.name));
+  container.appendChild(noTranslate(el('p', '', report.abs.name)));
   const grid = el('div', 'stat-grid stat-grid-abs');
   grid.appendChild(makeStatBox(t(lang, 'absCodeLabel'), report.abs.code));
-  grid.appendChild(makeStatBox(t(lang, 'absRegionLabel'), report.abs.healthRegionName));
-  grid.appendChild(makeStatBox(t(lang, 'absSectorLabel'), report.abs.healthSectorName));
+  const regionBox = makeStatBox(t(lang, 'absRegionLabel'), report.abs.healthRegionName);
+  const regionVal = regionBox.querySelector('.stat-value');
+  if (regionVal) noTranslate(regionVal);
+  grid.appendChild(regionBox);
+  const sectorBox = makeStatBox(t(lang, 'absSectorLabel'), report.abs.healthSectorName);
+  const sectorVal = sectorBox.querySelector('.stat-value');
+  if (sectorVal) noTranslate(sectorVal);
+  grid.appendChild(sectorBox);
 
   const popBench = report.benchmarks?.population || null;
   if (report.population) {
@@ -106,7 +118,7 @@ export function renderFacilitiesCard(container, report, lang) {
   for (const fac of report.facilities.items.slice(0, 12)) {
     const item = el('li', 'item-card');
     const row = el('div', 'item-title-row');
-    row.appendChild(el('span', '', fac.name));
+    row.appendChild(noTranslate(el('span', '', fac.name)));
     row.appendChild(el('span', '', formatMeters(fac.distanceMeters)));
     item.appendChild(row);
     const meta = [t(lang, `cat_${fac.category}`), fac.address, fac.phone].filter(Boolean).join(' · ');
@@ -135,7 +147,7 @@ export function renderDeaCard(container, report, lang) {
   for (const dea of report.dea.items.slice(0, 10)) {
     const item = el('li', 'item-card');
     const row = el('div', 'item-title-row');
-    row.appendChild(el('span', '', dea.centerName));
+    row.appendChild(noTranslate(el('span', '', dea.centerName)));
     row.appendChild(el('span', '', formatMeters(dea.distanceMeters)));
     item.appendChild(row);
     const meta = [dea.physicalSpace || t(lang, 'deaSpaceFallback'), dea.address].filter(Boolean).join(' · ');

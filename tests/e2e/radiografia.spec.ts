@@ -16,7 +16,11 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
 
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ca');
+    await expect(page.locator('meta[name="google"]')).toHaveAttribute('content', 'notranslate');
     await expect(page.locator('.lang-switch')).toHaveAttribute('translate', 'no');
+    await expect(page.locator('#region-select')).toHaveAttribute('translate', 'no');
+    await expect(page.locator('#location-select')).toHaveAttribute('translate', 'no');
+    await expect(page.locator('#neighborhood-select')).toHaveAttribute('translate', 'no');
     await expect(page.locator('#btn-lang-ca')).toHaveText('CA');
     await expect(page.locator('#btn-lang-es')).toHaveText('ES');
 
@@ -33,6 +37,7 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#card-quick-access')).toContainText('Hospital de la Santa Creu i Sant Pau');
     await expect(page.locator('#btn-share')).toBeVisible();
     await expect(page.locator('#card-abs')).toContainText('Barcelona - Eixample Dreta');
+    await expect(page.locator('#card-abs > p')).toHaveAttribute('translate', 'no');
     await expect(page.locator('#card-abs')).toContainText('054');
     await expect(page.locator('#card-abs')).toContainText('2026');
     await expect(page.locator('#card-abs')).toContainText('CAT');
