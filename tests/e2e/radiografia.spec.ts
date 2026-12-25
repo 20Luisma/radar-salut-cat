@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
+  test('loads local Leaflet map, renders initial radiografia without CSP/page errors, switches CA/ES and searches', async ({
+    page
+  }) => {
+    const pageErrors: string[] = [];
+    const cspErrors: string[] = [];
+
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' && msg.text().toLowerCase().includes('content security policy')) {
+        cspErrors.push(msg.text());
+      }
+    });
+
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ca');
+
+    // Local Leaflet bundle loaded cleanly under CSP 'self'.
+    const hasLeaflet = await page.evaluate(() => {
+      const candidate = (globalThis as { L?: unknown }).L;
+      return typeof candidate === 'object' && candidate !== null;
+    });
+    expect(hasLeaflet).toBe(true);
+
+    // Initial radiografia (Barcelona - Eixample Dreta, ABS 054).
+    await expect(page.locator('#card-abs')).toContainText('Barcelona - Eixample Dreta');
+    await expect(page.locator('#card-abs')).toContainText('054');
+    await expect(page.locator('#card-abs')).toContainText('2026');
+    await expect(page.locator('#card-primary-care')).toContainText('2022');
+    await expect(page.locator('#card-facilities')).toContainText('CAP Roger de Flor');
+    await expect(page.locator('#card-waiting-lists a')).toHaveAttribute('href', /llistes-espera/);
+
+    // Switch language to neutral Spanish and verify translations without voseo.
+    await page.locator('#btn-lang-es').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.locator('#report-heading')).toHaveText('Radiografía territorial');
+    await expect(page.locator('#map-heading')).toHaveText('Mapa sanitario interactivo');
+    const bodyTextEs = await page.locator('body').innerText();
+    expect(bodyTextEs).not.toMatch(/\b(buscá|hacé|podés|tenés|querés)\b/i);
+
+    // Search Girona and select ABS Girona - Centre.
+    await page.locator('#search-input').fill('Girona');
+    await page.locator('#btn-search').click();
+    await expect(page.locator('#search-results')).toBeVisible();
+    await page.locator('#search-results .search-result-btn', { hasText: 'Girona - Centre' }).click();
+    await expect(page.locator('#card-abs')).toContainText('Girona - Centre');
+    await expect(page.locator('#card-abs')).toContainText('121');
+    await expect(page.locator('#card-facilities')).toContainText('CAP Güell');
+
+    // Preset Agramunt + change radius to 5 km.
+    await page.locator('.preset-chip', { hasText: 'Agramunt' }).click();
+    await expect(page.locator('#card-abs')).toContainText('Agramunt');
+    await expect(page.locator('#card-abs')).toContainText('001');
+    await page.locator('#radius-select').selectOption('5000');
+    await expect(page.locator('#card-facilities')).toContainText('CAP Agramunt');
+
+    // Privacy check: DEA holder field name must never appear in rendered HTML.
+    const renderedHtml = await page.locator('#report-panel').innerHTML();
+    expect(renderedHtml.toLowerCase()).not.toContain('titular');
+
+    // Zero runtime or CSP errors.
+    expect(pageErrors).toEqual([]);
+    expect(cspErrors).toEqual([]);
+  });
+});

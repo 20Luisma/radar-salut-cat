@@ -1,0 +1,63 @@
+:root {
+  --bg-canvas: #eef4f6;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f5f9fa;
+  --bg-topbar: rgba(255, 255, 255, 0.88);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --brand-primary: #0d5c63;
+  --brand-primary-hover: #09454a;
+  --brand-soft: #e1f1f2;
+  --brand-focus: #0284c7;
+  --border-subtle: #cfdce2;
+  --border-strong: #9fb7c2;
+  --status-ok-bg: #ecfdf5;
+  --status-ok-fg: #065f46;
+  --status-ok-border: #6ee7b7;
+  --status-warn-bg: #fffbeb;
+  --status-warn-fg: #92400e;
+  --status-warn-border: #fcd34d;
+  --status-err-bg: #fef2f2;
+  --status-err-fg: #991b1b;
+  --status-err-border: #fca5a5;
+  --layer-cap: #0d9488;
+  --layer-cuap: #d97706;
+  --layer-hospital: #b91c1c;
+  --layer-dea: #2563eb;
+  --layer-other: #64748b;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --transition-fast: 150ms ease;
+}
+
+[data-theme='dark'] {
+  --bg-canvas: #0b1319;
+  --bg-surface: #13202a;
+  --bg-surface-muted: #192936;
+  --bg-topbar: rgba(19, 32, 42, 0.9);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --brand-primary: #2dd4bf;
+  --brand-primary-hover: #5eead4;
+  --brand-soft: rgba(45, 212, 191, 0.14);
+  --brand-focus: #38bdf8;
+  --border-subtle: #253847;
+  --border-strong: #375166;
+  --status-ok-bg: rgba(16, 185, 129, 0.15);
+  --status-ok-fg: #6ee7b7;
+  --status-ok-border: rgba(110, 231, 183, 0.45);
+  --status-warn-bg: rgba(245, 158, 11, 0.16);
+  --status-warn-fg: #fcd34d;
+  --status-warn-border: rgba(252, 211, 77, 0.45);
+  --status-err-bg: rgba(239, 68, 68, 0.16);
+  --status-err-fg: #fca5a5;
+  --status-err-border: rgba(252, 165, 165, 0.45);
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+}

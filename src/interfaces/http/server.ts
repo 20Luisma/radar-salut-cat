@@ -22,6 +22,16 @@ const MIME_TYPES: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8'
 };
 
+const LEAFLET_ASSETS: Readonly<Record<string, string>> = {
+  '/vendor/leaflet/leaflet.js': 'leaflet.js',
+  '/vendor/leaflet/leaflet.css': 'leaflet.css',
+  '/vendor/leaflet/images/marker-icon.png': 'images/marker-icon.png',
+  '/vendor/leaflet/images/marker-icon-2x.png': 'images/marker-icon-2x.png',
+  '/vendor/leaflet/images/marker-shadow.png': 'images/marker-shadow.png',
+  '/vendor/leaflet/images/layers.png': 'images/layers.png',
+  '/vendor/leaflet/images/layers-2x.png': 'images/layers-2x.png'
+};
+
 const CSP_HEADER =
   "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.tile.openstreetmap.org; connect-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'";
 
@@ -29,6 +39,7 @@ export interface HttpServerDeps {
   config: AppConfig;
   logger: ErrorLogger;
   publicDir: string;
+  leafletDir?: string;
   radiografiaService?: RadiografiaService;
   searchService?: LocationSearchService;
   rateLimiter?: IpRateLimiter;
@@ -39,6 +50,7 @@ interface ResolvedServerDeps {
   config: AppConfig;
   logger: ErrorLogger;
   publicDir: string;
+  leafletDir: string;
   radiografiaService: RadiografiaService;
   searchService: LocationSearchService;
   rateLimiter: IpRateLimiter;
@@ -64,6 +76,26 @@ function resolvePublicFile(publicDir: string, pathname: string): string | null {
   return target;
 }
 
+async function tryServeStaticFile(
+  res: ServerResponse,
+  method: string,
+  filePath: string,
+  cacheControl: string
+): Promise<boolean> {
+  try {
+    const info = await stat(filePath);
+    if (!info.isFile()) return false;
+    const ext = path.extname(filePath).toLowerCase();
+    res.statusCode = 200;
+    res.setHeader('Content-Type', MIME_TYPES[ext] ?? 'application/octet-stream');
+    res.setHeader('Cache-Control', cacheControl);
+    res.end(method === 'HEAD' ? undefined : await readFile(filePath));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function buildResolvedDeps(deps: HttpServerDeps): ResolvedServerDeps {
   const needsDefaultRepo = !deps.radiografiaService || !deps.searchService;
   let radiografiaService = deps.radiografiaService;
@@ -86,6 +118,7 @@ function buildResolvedDeps(deps: HttpServerDeps): ResolvedServerDeps {
     config: deps.config,
     logger: deps.logger,
     publicDir: deps.publicDir,
+    leafletDir: deps.leafletDir ?? path.resolve(process.cwd(), 'node_modules/leaflet/dist'),
     radiografiaService: radiografiaService as RadiografiaService,
     searchService: searchService as LocationSearchService,
     rateLimiter:
@@ -126,25 +159,19 @@ async function handleRequest(
     return;
   }
 
-  const filePath = resolvePublicFile(deps.publicDir, parsed.pathname);
-  if (filePath) {
-    try {
-      const info = await stat(filePath);
-      if (info.isFile()) {
-        const ext = path.extname(filePath).toLowerCase();
-        res.statusCode = 200;
-        res.setHeader('Content-Type', MIME_TYPES[ext] ?? 'application/octet-stream');
-        res.setHeader('Cache-Control', 'no-cache');
-        if (method === 'HEAD') {
-          res.end();
-          return;
-        }
-        res.end(await readFile(filePath));
-        return;
-      }
-    } catch {
-      // Fall through to 404 below.
+  const leafletRel = Object.hasOwn(LEAFLET_ASSETS, parsed.pathname)
+    ? LEAFLET_ASSETS[parsed.pathname]
+    : undefined;
+  if (leafletRel) {
+    const assetPath = path.resolve(deps.leafletDir, leafletRel);
+    if (await tryServeStaticFile(res, method, assetPath, 'public, max-age=86400')) {
+      return;
     }
+  }
+
+  const filePath = resolvePublicFile(deps.publicDir, parsed.pathname);
+  if (filePath && (await tryServeStaticFile(res, method, filePath, 'no-cache'))) {
+    return;
   }
 
   res.statusCode = 404;
