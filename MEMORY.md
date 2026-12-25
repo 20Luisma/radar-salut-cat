@@ -13,13 +13,14 @@
 - **Datasets oficiales verificados (Socrata `analisi.transparenciacatalunya.cat`, CC BY 4.0, 0 API keys):**
   - `tqzv-uu8e` — Àrees bàsiques de salut (ABS, polígonos GeoJSON `MultiPolygon`).
   - `ftq4-h9vk` — Població per àrea bàsica de salut (serie actualizada a 2026, `% 65+`).
-  - `tt92-bngg` — Central de Resultats AP (último año 2022, agregación exacta `n/d` bajo demanda por `codi_abs_c`, benchmarks de Catalunya y nombres oficiales de barrio/EAP vía `distinct codi_abs_c,up_c,abs_c`).
+  - `tt92-bngg` — Central de Resultats AP (último año 2022, 16 indicadores con agregación exacta `n/d` y `n/d2` bajo demanda por `codi_abs_c` y cachés `_v2`: gasto anual AP/hab., farmacia y coste real `APEI00101`/`APEI00201`/`APEI00301`, calidad clínica y proyecto ESSENCIAL `APEE00401`/`APAD00201`/`APAD00301`/`APAD00401`, salud digital `APTI00101`/`APTI00201`, benchmarks de Catalunya y nombres oficiales de barrio/EAP vía `distinct codi_abs_c,up_c,abs_c`).
   - `8gmd-gz7i` — Equipaments de Catalunya (1.242 centros sanitarios con horarios y teléfonos).
   - `wpud-ukyg` — Registre de desfibril·ladors DEA (12.954 equipos; `titular` excluido en `$select` por RGPD y paginación completa).
   - **Llistes d'espera del CatSalut:** sin API abierta en Socrata; enlace directo oficial a `https://salut.gencat.cat/ca/coneix-catsalut/acces-sistema-salut/llistes-espera/`.
 - **Interfaz y UX clave:**
   - Selector en cascada cerrado **Región sanitaria → Municipio → Barrio / CAP (condicional)** (`src/application/locationCatalog.ts` + `public/js/locationControls.js`): 767 entradas agrupadas en 592 municipios únicos (`Barcelona` aparece 1 sola vez con sus 67 barrios).
-  - Columna izquierda equilibrada con guía para ciudadanía y profesionales sanitarios, leyenda de percentiles/badges, accesos oficiales (`061`, `112`, *La Meva Salut*), listas de espera y atribución de fuentes.
+  - Columna izquierda equilibrada con guía para ciudadanía y profesionales sanitarios (aclaración explícita de que **no es un ranking entre CAP** y badges descriptivos neutrales), leyenda de percentiles/badges, accesos oficiales (`061`, `112`, *La Meva Salut*), listas de espera y atribución de fuentes.
+  - Tarjeta *Central de Resultats* organizada en 4 bloques (*Farmacia y coste farmacéutico*, *Actividad y población*, *Calidad clínica y proyecto ESSENCIAL*, *Salud digital del barrio*) con gasto anual AP explícito (`€/año`, excluye hospitales y farmacia).
   - Protección total contra traducción automática del navegador (`<meta name="google" content="notranslate" />`, `translate="no"` en selectores y toponimia) y detección inicial de idioma (`es`/`ca`).
   - Enlaces compartibles (`?lat=&lng=&radius=&lang=`), CSP `'self'` estricta y cumplimiento WCAG 2.1 AA.
 - **Servidor MCP remoto (`/mcp` + `server.json`):** JSON-RPC 2.0 sin estado (`streamable-http`, protocolo `2025-03-26`, rate limit por IP, tope 64 KB), CORS `OPTIONS` (`204 No Content`), anotaciones oficiales de solo lectura (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) y 3 herramientas (`search_catalunya_health_location`, `get_health_radiografia`, `list_catalunya_abs`).
@@ -28,7 +29,7 @@
   - `docs/adr/ADR-001-arquitectura-radar-salut-cat.md`
 
 ## Estado Actual y Próximos Pasos
-- **Estado actual:** MVP completo en producción (`https://salut.creawebes.com`), `main` sincronizado con CI verde e **ITV 7/7 `APTO`** (49/49 tests unit/integración, 96,34 % stmts · 86,11 % branches · 97,22 % funcs · 97,96 % lines, 5/5 Playwright E2E, 0 CVEs), publicado como `active` en el Official MCP Registry (`io.github.20Luisma/radar-salut-cat@0.2.0`), README bilingüe con badges y tabla de accesos rápidos, checkpoint tag `v-estable-2026-12-25`.
+- **Estado actual:** MVP completo en producción (`https://salut.creawebes.com`), `main` sincronizado tras PR #25 (`9310924`) con CI verde e **ITV 7/7 `APTO`** (50/50 tests unit/integración, 96,36 % stmts · 86,35 % branches · 97,22 % funcs · 97,97 % lines, 5/5 Playwright E2E, 0 CVEs), publicado como `active` en el Official MCP Registry (`io.github.20Luisma/radar-salut-cat@0.2.0`), README bilingüe con badges y tabla de accesos rápidos, checkpoint tag `v-estable-2026-12-25`.
 - **Próximos pasos:**
   1. Recopilar feedback clínico de Irene Rivero (correo enviado el 2026-12-25) y aplicar ajustes si corresponde.
   2. Evaluar añadir buscador opcional de dirección postal en UI (el backend `/api/search` ya resuelve calles vía Nominatim acotado a Catalunya, p. ej. `Travessera de Dalt 126` → `Barcelona — La Salut`).
@@ -43,4 +44,6 @@
   - Blindaje anti-traducción automática del navegador (Issue #17 → PR #18): `<meta name="google" content="notranslate" />`, `translate="no"` en selectores/toponimia y autodetección inicial de idioma.
   - Publicación en Official MCP Registry (Issue #19 → PR #20): `server.json` validado, CORS `OPTIONS` 204, anotaciones `readOnlyHint`, topics de descubrimiento en GitHub y publicación activa de `io.github.20Luisma/radar-salut-cat@0.2.0`.
   - Portada GitHub (PR #21): badges de estado y tabla de accesos rápidos en `README.md` y `README.en.md`.
+  - Claridad clínica y ética (PR #22 y PR #23): gasto anual contratación AP explícito (`€/año` / `€/any`, excluye hospitales y farmacia), badges descriptivos neutrales y aviso explícito de que no es un ranking entre CAP.
+  - Ampliación oficial `tt92-bngg` sin scraping (Issue #24 → PR #25, `9310924`): +8 indicadores oficiales (16 en total) con soporte `d2`, ratios no porcentuales (`Receptes`, `€`) y cachés `_v2` agrupados en 4 bloques (*Farmacia y coste farmacéutico*, *Actividad y población*, *Calidad clínica y proyecto ESSENCIAL*, *Salud digital del barrio*), desplegados en vivo en `https://salut.creawebes.com`.
   - Checkpoint: `save_context` + backup en `memory_backups/` + tag anotado `v-estable-2026-12-25`.
