@@ -50,6 +50,17 @@ describe('REST API endpoints', () => {
     const absData = (await absRes.json()) as { count: number; items: Array<{ code: string }> };
     expect(absData.count).toBe(3);
 
+    const locRes = await fetch(`${baseUrl}/api/locations`);
+    expect(locRes.status).toBe(200);
+    const locData = (await locRes.json()) as {
+      count: number;
+      regions: string[];
+      items: Array<{ id: string; label: string; region: string }>;
+    };
+    expect(locData.count).toBeGreaterThanOrEqual(3);
+    expect(locData.regions.length).toBeGreaterThanOrEqual(3);
+    expect(locData.items.some((item) => item.id === 'abs:121')).toBe(true);
+
     const absGirona = await fetch(`${baseUrl}/api/abs?region=girona`);
     expect(((await absGirona.json()) as { count: number }).count).toBe(1);
 

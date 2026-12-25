@@ -66,6 +66,16 @@ function parseStrictNumber(raw: string | null): number | null {
   return Number.isFinite(num) ? num : null;
 }
 
+async function handleLocationsRoute(
+  req: IncomingMessage,
+  res: ServerResponse,
+  deps: ApiRouterDeps
+): Promise<void> {
+  if (!enforceRateLimit(req, res, deps, 'abs', deps.config.rateLimitMaxPerMinute * 2)) return;
+  const result = await deps.radiografiaService.listSelectableLocations();
+  sendJson(res, 200, { count: result.items.length, regions: result.regions, items: result.items });
+}
+
 async function handleAbsRoute(
   req: IncomingMessage,
   res: ServerResponse,
@@ -165,6 +175,9 @@ export async function handleApiRequest(
         mode: deps.config.offlineFixtures ? 'fixtures' : 'live',
         timestamp: new Date().toISOString()
       });
+      return true;
+    case '/api/locations':
+      await handleLocationsRoute(req, res, deps);
       return true;
     case '/api/abs':
       await handleAbsRoute(req, res, parsedUrl, deps);

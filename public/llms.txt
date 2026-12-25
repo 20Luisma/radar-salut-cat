@@ -8,6 +8,7 @@
 ## Public HTTP API Endpoints
 
 - `GET /api/health` — Service status and runtime mode (`live` or `fixtures`).
+- `GET /api/locations` — Deduplicated catalog of selectable ABS areas and municipalities grouped by health region.
 - `GET /api/abs?region=<optional>` — Lists Basic Health Areas (ABS) in Catalonia with registered population summaries.
 - `GET /api/search?q=<text>&limit=<1..15>` — Searches ABS, municipalities, health facilities and addresses in Catalonia.
 - `GET /api/radiografia?lat=<lat>&lng=<lng>&radius=<250..15000>` — Returns a full territorial health overview (ABS boundary, population 65+, Central de Resultats primary care indicators, nearby CAP/CUAP/hospitals, DEA defibrillators, official waiting-lists link and dataset attributions).
