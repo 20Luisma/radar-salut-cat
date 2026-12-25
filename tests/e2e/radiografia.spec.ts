@@ -43,11 +43,15 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     const bodyTextEs = await page.locator('body').innerText();
     expect(bodyTextEs).not.toMatch(/\b(buscá|hacé|podés|tenés|querés)\b/i);
 
-    // Search Girona and select ABS Girona - Centre.
-    await page.locator('#search-input').fill('Girona');
-    await page.locator('#btn-search').click();
-    await expect(page.locator('#search-results')).toBeVisible();
-    await page.locator('#search-results .search-result-btn', { hasText: 'Girona - Centre' }).click();
+    // Closed dropdown selector replaces free-text search input.
+    await expect(page.locator('#search-input')).toHaveCount(0);
+    await expect(page.locator('#region-select')).toBeVisible();
+    await expect(page.locator('#location-select')).toBeVisible();
+    await expect(page.locator('#location-select option', { hasText: 'Girona - Centre' })).toHaveCount(1);
+
+    // Filter by health region Girona and select ABS Girona - Centre from dropdown.
+    await page.locator('#region-select').selectOption('Girona');
+    await page.locator('#location-select').selectOption('abs:121');
     await expect(page.locator('#card-abs')).toContainText('Girona - Centre');
     await expect(page.locator('#card-abs')).toContainText('121');
     await expect(page.locator('#card-facilities')).toContainText('CAP Güell');

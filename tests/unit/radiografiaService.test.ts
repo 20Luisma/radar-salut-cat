@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatMunicipalityName } from '../../src/application/locationCatalog.js';
 import { RadiografiaService } from '../../src/application/radiografiaService.js';
 import {
   FIXTURE_ABS_AREAS,
@@ -116,5 +117,18 @@ describe('RadiografiaService', () => {
     const girona = await service.listAbsSummaries('girona');
     expect(girona.items).toHaveLength(1);
     expect(girona.items[0]?.code).toBe('121');
+  });
+
+  it('formats Catalan municipality names and builds deduplicated selectable locations', async () => {
+    expect(formatMunicipalityName('CORNELLÀ DE LLOBREGAT')).toBe('Cornellà de Llobregat');
+    expect(formatMunicipalityName("L'HOSPITALET DE LLOBREGAT")).toBe("L'Hospitalet de Llobregat");
+    expect(formatMunicipalityName('   ')).toBe('');
+
+    const service = new RadiografiaService(createFakeRepo());
+    const catalog = await service.listSelectableLocations();
+    expect(catalog.regions).toEqual(['Barcelona', 'Girona', 'Lleida']);
+    expect(catalog.items.some((item) => item.id === 'abs:054')).toBe(true);
+    expect(catalog.items.some((item) => item.id === 'muni:barcelona' && item.label === 'Barcelona')).toBe(true);
+    expect(catalog.items.some((item) => item.id === 'muni:agramunt')).toBe(false);
   });
 });

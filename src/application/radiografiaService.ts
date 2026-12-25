@@ -12,7 +12,10 @@ import type {
 } from '../domain/types.js';
 import { DATASET_IDS, buildAttribution } from '../infrastructure/socrata/datasets.js';
 import type { SalutRepository } from '../infrastructure/socrata/salutRepository.js';
+import { buildSelectableLocations, type SelectableLocation } from './locationCatalog.js';
 import { normalizeSearchText } from './locationSearch.js';
+
+export type { SelectableLocation };
 
 export const DEFAULT_RADIUS_METERS = 2_000;
 export const MIN_RADIUS_METERS = 250;
@@ -168,6 +171,18 @@ export class RadiografiaService {
         )
       }
     };
+  }
+
+  async listSelectableLocations(): Promise<{ items: SelectableLocation[]; regions: string[] }> {
+    const [absSettled, facSettled] = await Promise.allSettled([
+      this.repo.getAbsAreas(),
+      this.repo.getHealthFacilities()
+    ]);
+    const areas =
+      absSettled.status === 'fulfilled' && absSettled.value.ok ? absSettled.value.data : [];
+    const facilities =
+      facSettled.status === 'fulfilled' && facSettled.value.ok ? facSettled.value.data : [];
+    return buildSelectableLocations(areas, facilities);
   }
 
   async getRadiografia(

@@ -49,29 +49,19 @@
     <section class="controls-bar" aria-labelledby="search-section-heading">
       <h2 id="search-section-heading" class="sr-only" data-i18n="searchHeading">Cerca territorial</h2>
       <div class="controls-inner">
-        <form id="search-form" class="search-form" novalidate>
-          <label for="search-input" data-i18n="searchLabel">Cerca municipi, ABS o centre</label>
-          <div class="search-row">
-            <input
-              id="search-input"
-              type="search"
-              autocomplete="off"
-              data-i18n-placeholder="searchPlaceholder"
-              placeholder="Ex: Eixample, Girona, Agramunt, CAP..."
-            />
-            <button type="submit" id="btn-search" class="btn-primary" data-i18n="searchButton">
-              Cerca
-            </button>
-          </div>
-          <ul
-            id="search-results"
-            class="search-results"
-            role="listbox"
-            data-i18n-aria-label="searchResultsLabel"
-            aria-label="Resultats de la cerca"
-            hidden
-          ></ul>
-        </form>
+        <div class="control-field control-region">
+          <label for="region-select" data-i18n="regionLabel">Regió sanitària</label>
+          <select id="region-select">
+            <option value="" data-i18n="allRegions">Totes les regions</option>
+          </select>
+        </div>
+
+        <div class="control-field control-location">
+          <label for="location-select" data-i18n="locationLabel">Municipi o ABS de Catalunya</label>
+          <select id="location-select">
+            <option value="" data-i18n="loadingLocations">Carregant municipis...</option>
+          </select>
+        </div>
 
         <div class="control-field">
           <label for="radius-select" data-i18n="radiusLabel">Radi</label>
