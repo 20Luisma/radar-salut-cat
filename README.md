@@ -3,11 +3,24 @@
 # Radar Salut CAT
 
 [![CI](https://github.com/20Luisma/radar-salut-cat/actions/workflows/ci.yml/badge.svg)](https://github.com/20Luisma/radar-salut-cat/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live-salut.creawebes.com-0d5c63?logo=googlechrome&logoColor=white)](https://salut.creawebes.com)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-active%20v0.2.0-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers?search=radar-salut-cat)
+[![ITV de Código](https://img.shields.io/badge/ITV%207%2F7-APTO-16a34a)](https://github.com/20Luisma/radar-salut-cat/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Open Data](https://img.shields.io/badge/Datos%20Oficiales-CC%20BY%204.0-0284c7)](https://analisi.transparenciacatalunya.cat)
 
 Aplicación web pública, open-source y gratuita (**0 cuentas obligatorias, 0 claves de API de pago**) para consultar de forma objetiva los **indicadores públicos de atención primaria (CAP/ABS), recursos sanitarios y desfibriladores (DEA) en Catalunya**, cruzando datos oficiales de **Transparència Catalunya / Departament de Salut / CatSalut** (CC BY 4.0).
 
 > **Producción activa:** [`https://salut.creawebes.com`](https://salut.creawebes.com) — API REST, servidor MCP sin estado (`POST /mcp`) e interfaz web bilingüe con Leaflet local (**ITV 7/7 `APTO`**).
+
+### Accesos rápidos
+
+| Recurso | Enlace directo | Descripción |
+| --- | --- | --- |
+| **Aplicación Web (HTTPS)** | [salut.creawebes.com](https://salut.creawebes.com) | Visor interactivo bilingüe (CA / ES) con mapa Leaflet local |
+| **Servidor MCP Remoto** | [`https://salut.creawebes.com/mcp`](https://salut.creawebes.com/mcp) | Transporte `streamable-http`, solo lectura, CORS habilitado |
+| **Registro Oficial MCP** | [`io.github.20Luisma/radar-salut-cat@0.2.0`](https://registry.modelcontextprotocol.io/v0.1/servers?search=radar-salut-cat) | Estado `active` en `registry.modelcontextprotocol.io` |
+| **Índice para agentes IA** | [salut.creawebes.com/llms.txt](https://salut.creawebes.com/llms.txt) | Resumen legible por máquinas de API y herramientas MCP |
 
 ## Qué ofrece el MVP
 
