@@ -24,9 +24,9 @@ const STRINGS = {
     utilityCitizenTitle: 'Per a la ciutadania',
     utilityCitizenBody:
       'Troba en un clic el CAP, CUAP o atenció continuada, hospital i desfibril·lador (DEA) més propers amb telèfon, horaris i mapa, i compara el teu barri amb la mitjana de Catalunya.',
-    utilityProTitle: 'Per a professionals i gestió',
+    utilityProTitle: 'Dades obertes, anàlisi i IA (API / MCP)',
     utilityProBody:
-      'Creua demografia 2026 (% 65+ i percentil), indicadors de la Central de Resultats (despesa/hab., polimedicació, diabetis i vacunes) i cobertura territorial, amb enllaços compartibles i API/MCP oberts.',
+      'Unifica i creua en un sol lloc dades públiques de la Generalitat (demografia 2026, Central de Resultats, equipaments i DEA) amb enllaços compartibles i API/MCP oberts per a investigació, periodisme de dades i agents d’IA.',
     guideHeading: 'Com llegir els indicadors i telèfons oficials',
     guideAbsTitle: 'Què és una ABS / EAP?',
     guideAbsBody:
@@ -39,6 +39,9 @@ const STRINGS = {
       'Mostren la diferència respecte a la mitjana catalana de referència (2022 en la Central de Resultats).',
     legendBetter: 'Per sobre de la mitjana',
     legendAttention: 'Per sota / més càrrega',
+    guideSeriesTitle: 'Sèries oficials diferents:',
+    guideSeriesBody:
+      'La població RCA és de 2026, mentre que la Central de Resultats (AQuAS) mostra l’última sèrie oberta disponible (2022).',
     guideContextTitle: 'No és un rànquing entre CAP:',
     guideContextBody:
       'Els valors descriuen context territorial i depenen de l’edat, la cronicitat, el nivell socioeconòmic i l’ús de sanitat privada de cada zona.',
@@ -72,11 +75,12 @@ const STRINGS = {
     absCodeLabel: 'Codi ABS',
     absRegionLabel: 'Regió sanitària',
     absSectorLabel: 'Sector sanitari',
-    populationLabel: 'Població oficial ({year})',
+    populationLabel: 'Població oficial RCA ({year})',
     population65Label: 'Població de 65+ anys',
     primaryCareHeading: 'Central de Resultats — Atenció Primària',
+    primaryCareHeadingYear: 'Central de Resultats — Atenció Primària ({year})',
     primaryCareScopeNote:
-      'Indicadors calculats sobre la població assignada a aquesta zona (ABS · sèrie {year}), no per edifici físic: alguns serveis (pediatria, vacunació, atenció en residències o urgències) es poden prestar en un altre centre de referència.',
+      'Última sèrie oberta d’AQuAS ({year}), calculada sobre la població assignada a aquesta zona (ABS) i no per edifici físic: alguns serveis (pediatria, vacunació, residències o urgències) es poden prestar en un altre centre.',
     quickAccessHeading: 'Accés assistencial més proper',
     quickAccessNote:
       'Centres més propers en línia recta (GPS); pot no coincidir amb el teu centre o hospital de referència assignat (confirmar al 061 / La Meva Salut).',
@@ -96,6 +100,8 @@ const STRINGS = {
     spendingClarification:
       'Contracte anual de l’Equip d’Atenció Primària (CAP) per persona assignada; no inclou hospitals ni farmàcia.',
     facilitiesHeading: 'Centres sanitaris propers ({count})',
+    facilitiesSourceNote:
+      'Noms, telèfons i horaris publicats tal qual al catàleg obert d’Equipaments de la Generalitat (pot contenir textos pendents d’actualitzar; confirmar al 061).',
     facilitiesEmpty: 'No hi ha centres sanitaris dins del radi seleccionat.',
     deaHeading: 'Desfibril·ladors (DEA) propers ({count})',
     deaNearestLabel: 'Més proper',
@@ -117,12 +123,12 @@ const STRINGS = {
     cat_salut_mental: 'Salut mental',
     cat_cas: 'CAS',
     cat_altre: 'Altre centre',
-    ind_APDG00101: 'Població assignada',
+    ind_APDG00101: 'Població assignada a l’EAP ({year})',
     ind_APDG00401: 'Despesa contractació EAP',
     ind_APDG00601: 'Visites presencials',
     ind_APDG00701: 'Població assignada i atesa',
     ind_APEE00101: 'Cobertura vacunal infantil',
-    ind_APEE00103: 'Cobertura vacunal grip 60+',
+    ind_APEE00103: 'Cobertura vacunal grip 60+ ({year})',
     ind_APEE00202: 'Bon control diabetis tipus 2',
     ind_APEE00401: 'Bon control tensió arterial',
     ind_APAD00201: 'Pacients polimedicats (>10)',
@@ -133,10 +139,10 @@ const STRINGS = {
     ind_APEI00301: 'Cost farmacèutic / pacient tractat',
     ind_APTI00101: 'Ús d’eConsulta (usuaris)',
     ind_APTI00201: 'Ús de La Meva Salut (usuaris)',
-    pcGroupActivity: 'Activitat i població',
+    pcGroupActivity: 'Activitat i població ({year})',
     pcGroupPharmacy: 'Farmàcia i cost farmacèutic ({year})',
-    pcGroupClinical: 'Qualitat clínica i projecte ESSENCIAL',
-    pcGroupDigital: 'Salut digital del barri',
+    pcGroupClinical: 'Qualitat clínica i projecte ESSENCIAL ({year})',
+    pcGroupDigital: 'Salut digital del barri ({year})',
     pharmacyRecipesUnit: 'receptes/any',
     pharmacyCostUnit: '€ / pacient',
     catAvgSimple: 'Mitjana CAT: {avg}'
@@ -166,9 +172,9 @@ const STRINGS = {
     utilityCitizenTitle: 'Para la ciudadanía',
     utilityCitizenBody:
       'Encuentra en un clic el CAP, CUAP o atención continuada, hospital y desfibrilador (DEA) más cercanos con teléfono, horarios y mapa, y compara tu barrio con la media de Catalunya.',
-    utilityProTitle: 'Para profesionales y gestión',
+    utilityProTitle: 'Datos abiertos, análisis e IA (API / MCP)',
     utilityProBody:
-      'Cruza demografía 2026 (% 65+ y percentil), indicadores de la Central de Resultats (gasto/hab., polimedicación, diabetes y vacunas) y cobertura territorial, con enlaces compartibles y API/MCP abiertos.',
+      'Unifica y cruza en un solo lugar datos públicos de la Generalitat (demografía 2026, Central de Resultats, equipamientos y DEA) con enlaces compartibles y API/MCP abiertos para investigación, periodismo de datos y agentes de IA.',
     guideHeading: 'Cómo leer los indicadores y teléfonos oficiales',
     guideAbsTitle: '¿Qué es una ABS / EAP?',
     guideAbsBody:
@@ -181,6 +187,9 @@ const STRINGS = {
       'Muestran la diferencia respecto a la media catalana de referencia (2022 en la Central de Resultats).',
     legendBetter: 'Por encima de la media',
     legendAttention: 'Por debajo / mayor carga',
+    guideSeriesTitle: 'Series oficiales distintas:',
+    guideSeriesBody:
+      'La población RCA es de 2026, mientras que la Central de Resultats (AQuAS) muestra la última serie abierta disponible (2022).',
     guideContextTitle: 'No es un ranking entre CAP:',
     guideContextBody:
       'Los valores describen contexto territorial y dependen de la edad, la cronicidad, el nivel socioeconómico y el uso de sanidad privada de cada zona.',
@@ -214,11 +223,12 @@ const STRINGS = {
     absCodeLabel: 'Código ABS',
     absRegionLabel: 'Región sanitaria',
     absSectorLabel: 'Sector sanitario',
-    populationLabel: 'Población oficial ({year})',
+    populationLabel: 'Población oficial RCA ({year})',
     population65Label: 'Población de 65+ años',
     primaryCareHeading: 'Central de Resultats — Atención Primaria',
+    primaryCareHeadingYear: 'Central de Resultats — Atención Primaria ({year})',
     primaryCareScopeNote:
-      'Indicadores calculados sobre la población asignada a esta zona (ABS · serie {year}), no por edificio físico: algunos servicios (pediatría, vacunación, atención en residencias o urgencias) pueden prestarse en otro centro de referencia.',
+      'Última serie abierta de AQuAS ({year}), calculada sobre la población asignada a esta zona (ABS) y no por edificio físico: algunos servicios (pediatría, vacunación, residencias o urgencias) pueden prestarse en otro centro.',
     quickAccessHeading: 'Acceso asistencial más cercano',
     quickAccessNote:
       'Centros más cercanos en línea recta (GPS); puede no coincidir con tu centro u hospital de referencia asignado (confirmar en 061 / La Meva Salut).',
@@ -238,6 +248,8 @@ const STRINGS = {
     spendingClarification:
       'Contrato anual del Equipo de Atención Primaria (CAP) por persona asignada; no incluye hospitales ni farmacia.',
     facilitiesHeading: 'Centros sanitarios cercanos ({count})',
+    facilitiesSourceNote:
+      'Nombres, teléfonos y horarios publicados tal cual en el catálogo abierto de Equipaments de la Generalitat (puede contener textos pendientes de actualizar; confirmar en 061).',
     facilitiesEmpty: 'No hay centros sanitarios dentro del radio seleccionado.',
     deaHeading: 'Desfibriladores (DEA) cercanos ({count})',
     deaNearestLabel: 'Más cercano',
@@ -259,12 +271,12 @@ const STRINGS = {
     cat_salut_mental: 'Salud mental',
     cat_cas: 'CAS',
     cat_altre: 'Otro centro',
-    ind_APDG00101: 'Población asignada',
+    ind_APDG00101: 'Población asignada al EAP ({year})',
     ind_APDG00401: 'Gasto contratación EAP',
     ind_APDG00601: 'Visitas presenciales',
     ind_APDG00701: 'Población asignada y atendida',
     ind_APEE00101: 'Cobertura vacunal infantil',
-    ind_APEE00103: 'Cobertura vacunal gripe 60+',
+    ind_APEE00103: 'Cobertura vacunal gripe 60+ ({year})',
     ind_APEE00202: 'Buen control diabetes tipo 2',
     ind_APEE00401: 'Buen control tensión arterial',
     ind_APAD00201: 'Pacientes polimedicados (>10)',
@@ -275,10 +287,10 @@ const STRINGS = {
     ind_APEI00301: 'Coste farmacéutico / paciente tratado',
     ind_APTI00101: 'Uso de eConsulta (usuarios)',
     ind_APTI00201: 'Uso de La Meva Salut (usuarios)',
-    pcGroupActivity: 'Actividad y población',
+    pcGroupActivity: 'Actividad y población ({year})',
     pcGroupPharmacy: 'Farmacia y coste farmacéutico ({year})',
-    pcGroupClinical: 'Calidad clínica y proyecto ESSENCIAL',
-    pcGroupDigital: 'Salud digital del barrio',
+    pcGroupClinical: 'Calidad clínica y proyecto ESSENCIAL ({year})',
+    pcGroupDigital: 'Salud digital del barrio ({year})',
     pharmacyRecipesUnit: 'recetas/año',
     pharmacyCostUnit: '€ / paciente',
     catAvgSimple: 'Media CAT: {avg}'

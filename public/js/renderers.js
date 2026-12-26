@@ -100,6 +100,7 @@ export function renderAbsCard(container, report, lang) {
 export function renderFacilitiesCard(container, report, lang) {
   clearNode(container);
   container.appendChild(el('h3', '', t(lang, 'facilitiesHeading', { count: report.facilities.total })));
+  container.appendChild(el('p', 'card-subtitle', t(lang, 'facilitiesSourceNote')));
 
   const badges = el('div', 'badge-row');
   for (const [cat, count] of Object.entries(report.facilities.countsByCategory)) {

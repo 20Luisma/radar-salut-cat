@@ -43,11 +43,15 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#card-abs')).toContainText('2026');
     await expect(page.locator('#card-abs')).toContainText('CAT');
     await expect(page.locator('#card-primary-care')).toContainText('2022');
+    await expect(page.locator('#panel-utility')).toContainText('Dades obertes, anàlisi i IA (API / MCP)');
+    await expect(page.locator('#card-primary-care')).toContainText('Central de Resultats — Atenció Primària (2022)');
+    await expect(page.locator('#card-primary-care')).toContainText('Població assignada a l’EAP (2022)');
     await expect(page.locator('#card-primary-care')).toContainText('no per edifici físic');
     await expect(page.locator('#card-primary-care')).toContainText('CAT');
     await expect(page.locator('#card-primary-care')).toContainText('€/any');
     await expect(page.locator('#card-primary-care')).toContainText('receptes/any');
     await expect(page.locator('#card-facilities')).toContainText('CAP Roger de Flor');
+    await expect(page.locator('#card-facilities')).toContainText('Equipaments de la Generalitat');
     await expect(page.locator('#card-waiting-lists a')).toHaveAttribute('href', /llistes-espera/);
 
     // Switch language to neutral Spanish and verify translations without voseo.
@@ -56,13 +60,20 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#report-heading')).toHaveText('Radiografía territorial');
     await expect(page.locator('#map-heading')).toHaveText('Mapa sanitario interactivo');
     await expect(page.locator('#panel-utility')).toContainText('¿Para qué sirve Radar Salut CAT?');
+    await expect(page.locator('#panel-utility')).toContainText('Datos abiertos, análisis e IA (API / MCP)');
+    await expect(page.locator('#panel-guide')).toContainText('Series oficiales distintas:');
     await expect(page.locator('#panel-guide')).toContainText('061 Salut Respon');
     await expect(page.locator('#panel-guide')).toContainText('112 Emergencias');
     await expect(page.locator('#panel-guide')).toContainText('No es un ranking entre CAP:');
     await expect(page.locator('#panel-guide')).toContainText('Por encima de la media');
     await expect(page.locator('#panel-guide a')).toHaveAttribute('href', /lamevasalut\.gencat\.cat/);
+    await expect(page.locator('#card-abs')).toContainText('Población oficial RCA (2026)');
     await expect(page.locator('#card-quick-access')).toContainText('en línea recta (GPS)');
+    await expect(page.locator('#card-primary-care')).toContainText('Central de Resultats — Atención Primaria (2022)');
+    await expect(page.locator('#card-primary-care')).toContainText('Población asignada al EAP (2022)');
+    await expect(page.locator('#card-primary-care')).toContainText('Cobertura vacunal gripe 60+ (2022)');
     await expect(page.locator('#card-primary-care')).toContainText('no por edificio físico');
+    await expect(page.locator('#card-facilities')).toContainText('Equipaments de la Generalitat');
     await expect(page.locator('#card-primary-care')).toContainText('€/año');
     await expect(page.locator('#card-primary-care')).toContainText('recetas/año');
     await expect(page.locator('#card-primary-care')).toContainText('benzodiazepinas');
