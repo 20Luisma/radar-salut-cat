@@ -186,3 +186,5 @@ export interface NearestHealthResources {
   cuap: (HealthFacility & { distanceMeters: number }) | null;
   hospital: (HealthFacility & { distanceMeters: number }) | null;
 }
+
+export type * from './sivicTypes.js';

@@ -7,7 +7,7 @@
     <title>Radar Salut CAT — Radiografia territorial de salut pública a Catalunya</title>
     <meta
       name="description"
-      content="Visor independent i obert de CAP/ABS, indicadors de la Central de Resultats, centres sanitaris i desfibril·ladors (DEA) a Catalunya amb dades oficials CC BY 4.0."
+      content="Visor independent i obert en temps real (2026) de vigilància epidemiològica setmanal SIVIC, vacunació 60+, població ABS, centres sanitaris i desfibril·ladors (DEA) a Catalunya (CC BY 4.0)."
     />
     <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="/css/tokens.css" />
@@ -24,7 +24,7 @@
           <div>
             <h1 class="notranslate" translate="no">Radar Salut CAT</h1>
             <p class="subtitle" data-i18n="subtitle">
-              Indicadors públics de CAP/ABS, centres sanitaris i desfibril·ladors (DEA) a Catalunya
+              Dades públiques vives 2026: infeccions setmanals, vacunació 60+, CAP/ABS i DEA a Catalunya
             </p>
           </div>
         </div>
@@ -177,7 +177,7 @@
             <article class="audience-card">
               <h3 data-i18n="utilityProTitle">Dades obertes, anàlisi i IA (API / MCP)</h3>
               <p data-i18n="utilityProBody">
-                Unifica i creua en un sol lloc dades públiques de la Generalitat (demografia 2026, Central de Resultats, equipaments i DEA) amb enllaços compartibles i API/MCP oberts per a investigació, periodisme de dades i agents d’IA.
+                Unifica i creua dades vives de 2026 de la Generalitat (vigilància setmanal SIVIC, vacunació 60+, demografia RCA, equipaments i DEA) amb enllaços compartibles i API/MCP oberts per a investigació, periodisme de dades i agents d’IA.
               </p>
             </article>
           </div>
@@ -196,15 +196,15 @@
             </li>
             <li>
               <strong data-i18n="guideDeltaTitle">Etiquetes de comparativa:</strong>
-              <span data-i18n="guideDeltaBody">Mostren la diferència respecte a la mitjana catalana de referència (2022 en la Central de Resultats).</span>
+              <span data-i18n="guideDeltaBody">Mostren la variació setmanal (SIVIC) o la diferència respecte a la mitjana catalana de referència (2026).</span>
               <span class="legend-row">
-                <span class="delta-pill is-high" data-i18n="legendBetter">Per sobre de la mitjana</span>
-                <span class="delta-pill is-low" data-i18n="legendAttention">Per sota / més càrrega</span>
+                <span class="delta-pill is-high" data-i18n="legendBetter">Per sobre / baixa incidència</span>
+                <span class="delta-pill is-low" data-i18n="legendAttention">Per sota / pugen casos</span>
               </span>
             </li>
             <li>
-              <strong data-i18n="guideSeriesTitle">Sèries oficials diferents:</strong>
-              <span data-i18n="guideSeriesBody">La població RCA és de 2026, mentre que la Central de Resultats (AQuAS) mostra l’última sèrie oberta disponible (2022).</span>
+              <strong data-i18n="guideIseTitle">Índex socioeconòmic (ISC 1–4):</strong>
+              <span data-i18n="guideIseBody">Classifica l’ABS per quartils oficials (1 = nivell socioeconòmic més alt · 4 = major vulnerabilitat).</span>
             </li>
             <li>
               <strong data-i18n="guideContextTitle">No és un rànquing entre CAP:</strong>
@@ -254,7 +254,8 @@
 
         <div id="card-quick-access" class="data-card"></div>
         <div id="card-abs" class="data-card"></div>
-        <div id="card-primary-care" class="data-card"></div>
+        <div id="card-sivic-epi" class="data-card"></div>
+        <div id="card-sivic-vac" class="data-card"></div>
         <div id="card-facilities" class="data-card"></div>
         <div id="card-dea" class="data-card"></div>
       </section>

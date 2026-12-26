@@ -307,4 +307,99 @@ describe('SalutDataRepository', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(new URL(String(fetchMock.mock.calls[1]?.[0])).searchParams.get('$offset')).toBe('2000');
   });
+
+  it('serves live and fixture SIVIC epidemiology and vaccination data with caching and stale fallback', async () => {
+    const dir = await makeTempDir();
+    const offlineRepo = new SalutDataRepository({
+      config: loadConfig({ OFFLINE_FIXTURES: 'true', CACHE_DIR: dir, LOG_DIR: dir }),
+      cache: new JsonDiskCache(dir),
+      client: new SocrataClient({ timeoutMs: 1_000, fetchFn: vi.fn() }),
+      logger: new ErrorLogger(dir)
+    });
+    expect((await offlineRepo.getSivicEpidemiologyByAbs('54', 32450)).data?.latestWeek.year).toBe(2026);
+    expect((await offlineRepo.getSivicEpidemiologyByAbs('')).data).toBeNull();
+    expect((await offlineRepo.getSivicEpidemiologyCatalunya()).data?.totalCases).toBeGreaterThan(0);
+    expect((await offlineRepo.getSivicVaccinationByAbs('54')).data?.campaigns.length).toBe(3);
+    expect((await offlineRepo.getSivicVaccinationByAbs('')).data).toBeNull();
+    expect((await offlineRepo.getSivicVaccinationCatalunya()).data?.absCode).toBe('CAT');
+
+    const liveDir = await makeTempDir();
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            { data_inici: '2026-12-14T00:00:00.000', data_final: '2026-12-20T00:00:00.000', setmana_epidemiologica: '51', any: '2026' },
+            { data_inici: '2026-12-07T00:00:00.000', data_final: '2026-12-13T00:00:00.000', setmana_epidemiologica: '50', any: '2026' }
+          ]),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            { data_final: '2026-12-20T00:00:00.000', diagnostic: 'Grip', casos: '30', ise: '2' },
+            { data_final: '2026-12-13T00:00:00.000', diagnostic: 'Grip', casos: '21', ise: '2' }
+          ]),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([{ diagnostic: 'Grip', casos: '11850' }]), { status: 200 })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            { campanya: 'Grip: Campanya 2026', vacunats: '3221', poblacio: '6786' },
+            { campanya: 'COVID-19: Campanya 2026', vacunats: '2634', poblacio: '6786' }
+          ]),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([{ campanya: 'Grip: Campanya 2026', vacunats: '954304', poblacio: '2253111' }]),
+          { status: 200 }
+        )
+      );
+
+    const liveRepo = new SalutDataRepository({
+      config: loadConfig({ OFFLINE_FIXTURES: 'false', CACHE_DIR: liveDir, LOG_DIR: liveDir }),
+      cache: new JsonDiskCache(liveDir),
+      client: new SocrataClient({ timeoutMs: 1_000, fetchFn: fetchMock }),
+      logger: new ErrorLogger(liveDir)
+    });
+
+    const absEpi = await liveRepo.getSivicEpidemiologyByAbs('51', 20_000);
+    expect(absEpi.ok && absEpi.data?.totalCases).toBe(30);
+    expect(absEpi.ok && absEpi.data?.socioeconomicQuartile).toBe(2);
+    const weekUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(weekUrl.searchParams.get('$order')).toBe('data_final DESC');
+
+    const catEpi = await liveRepo.getSivicEpidemiologyCatalunya();
+    expect(catEpi.ok && catEpi.data?.byDiagnostic['Grip']).toBe(11_850);
+
+    const absVac = await liveRepo.getSivicVaccinationByAbs('051');
+    expect(absVac.ok && absVac.data?.campaigns[0]?.coveragePct).toBe(47.47);
+
+    const catVac = await liveRepo.getSivicVaccinationCatalunya();
+    expect(catVac.ok && catVac.data?.campaigns[0]?.coveragePct).toBe(42.35);
+
+    const cachedEpi = await liveRepo.getSivicEpidemiologyByAbs('051', 20_000);
+    expect(cachedEpi.ok && cachedEpi.fromCache).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+
+    const failDir = await makeTempDir();
+    const failRepo = new SalutDataRepository({
+      config: loadConfig({ OFFLINE_FIXTURES: 'false', CACHE_DIR: failDir, LOG_DIR: failDir }),
+      cache: new JsonDiskCache(failDir),
+      client: new SocrataClient({
+        timeoutMs: 1_000,
+        fetchFn: vi.fn<typeof fetch>().mockResolvedValue(new Response('boom', { status: 503 }))
+      }),
+      logger: new ErrorLogger(failDir)
+    });
+    expect((await failRepo.getSivicEpidemiologyByAbs('051')).ok).toBe(false);
+    expect((await failRepo.getSivicEpidemiologyCatalunya()).ok).toBe(false);
+  });
 });

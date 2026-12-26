@@ -1,9 +1,12 @@
 import {
   computePopulationBenchmark,
-  computePrimaryCareBenchmark,
   findNearestHealthResources
 } from '../domain/benchmarks.js';
 import { boundingBoxForRadius, filterAndSortByDistance, findAbsForPoint } from '../domain/geo.js';
+import {
+  computeSivicEpidemiologyBenchmark,
+  computeSivicVaccinationBenchmark
+} from '../domain/sivicNormalizers.js';
 import type {
   AbsArea,
   AbsPopulation,
@@ -14,9 +17,11 @@ import type {
   HealthFacilityCategory,
   NearestHealthResources,
   PopulationBenchmark,
-  PrimaryCareBenchmark,
-  PrimaryCareSummary,
-  RepositoryResult
+  RepositoryResult,
+  SivicEpidemiologyBenchmark,
+  SivicEpidemiologySummary,
+  SivicVaccinationBenchmark,
+  SivicVaccinationSummary
 } from '../domain/types.js';
 import { DATASET_IDS, buildAttribution } from '../infrastructure/socrata/datasets.js';
 import type { SalutRepository } from '../infrastructure/socrata/salutRepository.js';
@@ -71,7 +76,8 @@ export interface RadiografiaReport {
   generatedAt: string;
   abs: AbsArea | null;
   population: AbsPopulation | null;
-  primaryCare: PrimaryCareSummary | null;
+  epidemiology: SivicEpidemiologySummary | null;
+  vaccination: SivicVaccinationSummary | null;
   facilities: {
     total: number;
     countsByCategory: Record<HealthFacilityCategory, number>;
@@ -85,10 +91,14 @@ export interface RadiografiaReport {
   nearestResources: NearestHealthResources;
   benchmarks: {
     population: PopulationBenchmark | null;
-    primaryCare: PrimaryCareBenchmark | null;
+    epidemiology: SivicEpidemiologyBenchmark | null;
+    vaccination: SivicVaccinationBenchmark | null;
   };
   waitingLists: typeof WAITING_LISTS_OFFICIAL_LINK;
-  sources: Record<'abs' | 'population' | 'primaryCare' | 'facilities' | 'dea', SourceHealthEntry>;
+  sources: Record<
+    'abs' | 'population' | 'epidemiology' | 'vaccination' | 'facilities' | 'dea',
+    SourceHealthEntry
+  >;
   disclaimer: { ca: string; es: string };
 }
 
@@ -214,15 +224,23 @@ export class RadiografiaService {
     const center: GeoPoint = { lat, lng };
     const bbox = boundingBoxForRadius(center, radiusMeters);
 
-    const [absSettled, popSettled, facSettled, deaSettled, catPcSettled, namesSettled] =
-      await Promise.allSettled([
-        this.repo.getAbsAreas(),
-        this.repo.getAbsPopulationMap(),
-        this.repo.getHealthFacilities(),
-        this.repo.getDeaInBoundingBox(bbox),
-        this.repo.getPrimaryCareCatalunyaBenchmark(),
-        this.repo.getAbsDisplayNames()
-      ]);
+    const [
+      absSettled,
+      popSettled,
+      facSettled,
+      deaSettled,
+      namesSettled,
+      catEpiSettled,
+      catVacSettled
+    ] = await Promise.allSettled([
+      this.repo.getAbsAreas(),
+      this.repo.getAbsPopulationMap(),
+      this.repo.getHealthFacilities(),
+      this.repo.getDeaInBoundingBox(bbox),
+      this.repo.getAbsDisplayNames(),
+      this.repo.getSivicEpidemiologyCatalunya(),
+      this.repo.getSivicVaccinationCatalunya()
+    ]);
 
     const areas =
       absSettled.status === 'fulfilled' && absSettled.value.ok ? absSettled.value.data : [];
@@ -232,10 +250,16 @@ export class RadiografiaService {
       facSettled.status === 'fulfilled' && facSettled.value.ok ? facSettled.value.data : [];
     const bboxDeas =
       deaSettled.status === 'fulfilled' && deaSettled.value.ok ? deaSettled.value.data : [];
-    const catPrimaryCare =
-      catPcSettled.status === 'fulfilled' && catPcSettled.value.ok ? catPcSettled.value.data : null;
     const displayNames =
       namesSettled.status === 'fulfilled' && namesSettled.value.ok ? namesSettled.value.data : {};
+    const catEpi =
+      catEpiSettled.status === 'fulfilled' && catEpiSettled.value.ok
+        ? catEpiSettled.value.data
+        : null;
+    const catVac =
+      catVacSettled.status === 'fulfilled' && catVacSettled.value.ok
+        ? catVacSettled.value.data
+        : null;
 
     const rawAbs = findAbsForPoint(center, areas);
     const eapDisplay =
@@ -247,23 +271,38 @@ export class RadiografiaService {
     const population =
       abs && Object.hasOwn(popMap, abs.code) ? (popMap[abs.code] ?? null) : null;
 
-    let primaryCare: PrimaryCareSummary | null = null;
-    let primaryCareSource: SourceHealthEntry = {
+    let epidemiology: SivicEpidemiologySummary | null = null;
+    let vaccination: SivicVaccinationSummary | null = null;
+    let epiSource: SourceHealthEntry = {
       ok: true,
       fromCache: false,
       stale: false,
       attribution: buildAttribution(
-        DATASET_IDS.PRIMARY_CARE,
-        'Central de Resultats — Atenció Primària (AQuAS)'
+        DATASET_IDS.SIVIC_INFECTIONS,
+        'SIVIC — Vigilància setmanal d’infeccions a Atenció Primària'
+      )
+    };
+    let vacSource: SourceHealthEntry = {
+      ok: true,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(
+        DATASET_IDS.SIVIC_VACCINATION,
+        'SIVIC — Vacunació Grip i COVID-19 (60+)'
       )
     };
     if (abs) {
-      const [pcSettled] = await Promise.allSettled([this.repo.getPrimaryCareByAbs(abs.code)]);
-      if (pcSettled) {
-        primaryCareSource = toSourceEntry(pcSettled, primaryCareSource.attribution);
-        if (pcSettled.status === 'fulfilled' && pcSettled.value.ok) {
-          primaryCare = pcSettled.value.data;
-        }
+      const [epiSettled, vacSettled] = await Promise.allSettled([
+        this.repo.getSivicEpidemiologyByAbs(abs.code, population?.totalPopulation),
+        this.repo.getSivicVaccinationByAbs(abs.code)
+      ]);
+      epiSource = toSourceEntry(epiSettled, epiSource.attribution);
+      if (epiSettled.status === 'fulfilled' && epiSettled.value.ok) {
+        epidemiology = epiSettled.value.data;
+      }
+      vacSource = toSourceEntry(vacSettled, vacSource.attribution);
+      if (vacSettled.status === 'fulfilled' && vacSettled.value.ok) {
+        vaccination = vacSettled.value.data;
       }
     }
 
@@ -275,9 +314,14 @@ export class RadiografiaService {
 
     const nearbyDeaAll = filterAndSortByDistance(bboxDeas, center, radiusMeters);
     const nearestResources = findNearestHealthResources(allFacilities, center);
+    const catalunyaTotalPop = Object.values(popMap).reduce(
+      (sum, item) => sum + item.totalPopulation,
+      0
+    );
     const benchmarks = {
       population: computePopulationBenchmark(popMap, population),
-      primaryCare: computePrimaryCareBenchmark(primaryCare, catPrimaryCare)
+      epidemiology: computeSivicEpidemiologyBenchmark(epidemiology, catEpi, catalunyaTotalPop),
+      vaccination: computeSivicVaccinationBenchmark(vaccination, catVac)
     };
 
     return {
@@ -285,7 +329,8 @@ export class RadiografiaService {
       generatedAt: new Date().toISOString(),
       abs,
       population,
-      primaryCare,
+      epidemiology,
+      vaccination,
       facilities: {
         total: nearbyFacilitiesAll.length,
         countsByCategory,
@@ -311,7 +356,8 @@ export class RadiografiaService {
             'Població per Àrea Bàsica de Salut (CatSalut RCA)'
           )
         ),
-        primaryCare: primaryCareSource,
+        epidemiology: epiSource,
+        vaccination: vacSource,
         facilities: toSourceEntry(
           facSettled,
           buildAttribution(DATASET_IDS.HEALTH_FACILITIES, 'Equipaments sanitaris de Catalunya')

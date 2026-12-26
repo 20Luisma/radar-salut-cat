@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Open Data](https://img.shields.io/badge/Datos%20Oficiales-CC%20BY%204.0-0284c7)](https://analisi.transparenciacatalunya.cat)
 
-Aplicación web pública, open-source y gratuita (**0 cuentas obligatorias, 0 claves de API de pago**) para consultar de forma objetiva los **indicadores públicos de atención primaria (CAP/ABS), recursos sanitarios y desfibriladores (DEA) en Catalunya**, cruzando datos oficiales de **Transparència Catalunya / Departament de Salut / CatSalut** (CC BY 4.0).
+Aplicación web pública, open-source y gratuita (**0 cuentas obligatorias, 0 claves de API de pago**) para consultar con **datos públicos vivos de 2026** la **vigilancia epidemiológica semanal (SIVIC), la vacunación 60+, la demografía ABS, los centros sanitarios y los desfibriladores (DEA) en Catalunya**, cruzando fuentes oficiales de **Transparència Catalunya / Departament de Salut / CatSalut** (CC BY 4.0).
 
 > **Producción activa:** [`https://salut.creawebes.com`](https://salut.creawebes.com) — API REST, servidor MCP sin estado (`POST /mcp`) e interfaz web bilingüe con Leaflet local (**ITV 7/7 `APTO`**).
 
@@ -27,10 +27,11 @@ Aplicación web pública, open-source y gratuita (**0 cuentas obligatorias, 0 cl
 - **Mapa sanitario interactivo (Leaflet local + OpenStreetMap):** clic en cualquier punto de Catalunya, contorno oficial del Área Básica de Salud (ABS), radio configurable (`1 km`, `2 km`, `5 km`, `10 km`), capas filtrables (`CAP`, `CUAP / Continuada`, `Hospitals`, `DEA`) y popups seguros.
 - **Selector territorial en cascada:** desplegables cerrados de **Región sanitaria**, **Municipio** (cada ciudad con varias ABS aparece una sola vez) y **Barrio / CAP** condicional, junto con zonas rápidas, geolocalización opcional y enlaces compartibles (`?lat=&lng=&radius=&lang=`).
 - **Guía ciudadana y de datos abiertos:** columna izquierda equilibrada orientada a ciudadanía y análisis/IA (API y MCP), con distinción explícita entre series oficiales (`RCA 2026` vs. `AQuAS 2022`), aclaración de alcance territorial ABS (no por edificio físico) y de proximidad lineal GPS, aviso de que no es un ranking entre CAP, accesos oficiales (`061`, `112` y *La Meva Salut*), listas de espera y atribución de fuentes.
-- **Radiografía con datos oficiales:**
-  - Población registrada del ABS (`ftq4-h9vk`, serie actualizada a 2026) y `% >= 65` años.
-  - Indicadores de la Central de Resultats (`tt92-bngg`, último año publicado 2022) con agregación exacta `n/d` y `n/d2`: gasto anual de contratación AP por habitante asignado (`€/año`), farmacia y coste real (`APEI`), calidad clínica y proyecto ESSENCIAL (`APEE`/`APAD`: benzodiazepinas, antibióticos, hipertensión, diabetes y polimedicación) y salud digital (`APTI`: *eConsulta* y *La Meva Salut*), comparados frente a la media de Catalunya.
-  - Centros sanitarios cercanos (`8gmd-gz7i`) con conteo por categoría, distancia y horarios.
+- **Radiografía con datos oficiales vivos (2026):**
+  - Población registrada del ABS (`ftq4-h9vk`, serie 2026), `% >= 65` años e índice socioeconómico (`ISC 1–4`).
+  - **Radar epidemiológico semanal SIVIC (`44sy-txnv`, dic 2026):** casos semanales por diagnóstico en el ABS (IRA, gripe, faringoamigdalitis, neumonía, COVID-19, bronquiolitis), variación frente a la semana anterior y tasa por 100.000 hab. comparada con la media de Catalunya.
+  - **Vacunación 60+ SIVIC (`hxw8-ertk`, dic 2026):** cobertura de gripe (campaña 2026 en curso y 2025) y COVID-19 (2026) por ABS frente a la media catalana.
+  - Centros sanitarios cercanos (`8gmd-gz7i`) con conteo por categoría, distancia y horarios literales del catálogo oficial.
   - Desfibriladores DEA cercanos (`wpud-ukyg`) sin datos personales.
   - Enlace directo al portal oficial de **Llistes d'espera del CatSalut**.
 - **Accesible y bilingüe:** interfaz en **catalán y español neutro**, tema claro/oscuro, cumplimiento **WCAG 2.1 AA** y política **CSP `'self'`**.
@@ -69,7 +70,8 @@ flowchart LR
 
 **Decisiones técnicas y problemas reales resueltos:**
 - **Privacidad RGPD desde origen:** el campo `titular` del registro DEA (`wpud-ukyg`) puede contener nombres de personas físicas; se excluye directamente en la cláusula `$select` de Socrata y nunca se almacena en caché ni se expone en API o UI.
-- **Agregación estadística exacta:** la Central de Resultats (`tt92-bngg`) contiene millones de filas; se consulta bajo demanda por `codi_abs_c` sumando numeradores `n` y denominadores `d` en SoQL (sin promediar porcentajes ni descargar el dataset entero).
+- **Agregación exacta de series vivas SIVIC:** los datasets semanales (`44sy-txnv`) y de vacunación (`hxw8-ertk`) se consultan bajo demanda por `codi_abs` ordenando las semanas por `data_final DESC` (nunca por el texto `setmana_epidemiologica`) y calculando tasas por 100.000 hab. y coberturas 60+ exactas frente a Catalunya.
+- **Datos 100 % vigentes (sin mezclar series de 2022):** la vista web, REST y MCP priorizan exclusivamente fuentes oficiales actualizadas en 2026 (véase [`ADR-002`](docs/adr/ADR-002-datos-vivos-sivic-2026.md)).
 - **CSP `'self'` estricta sin duplicar bundles:** Leaflet se sirve mediante *allowlist* directamente desde `node_modules/leaflet/dist` bajo `/vendor/leaflet/*`, con DOM anti-XSS (`textContent`) y medidores `<progress>` semánticos sin estilos inline.
 - **Resiliencia ante caídas externas:** orquestación en paralelo con `Promise.allSettled`, caché JSON atómica (`tmp + rename` con digest SHA-256 anti-colisión) y respaldo *stale-while-error* con estado por fuente.
 
@@ -103,7 +105,8 @@ flowchart LR
 
 ## Fuentes oficiales verificadas (CC BY 4.0)
 
-- [Central de Resultats — Atenció Primària (`tt92-bngg`)](https://analisi.transparenciacatalunya.cat/d/tt92-bngg)
+- [SIVIC — Vigilància sindròmica d'infeccions a Atenció Primària (`44sy-txnv`)](https://analisi.transparenciacatalunya.cat/d/44sy-txnv)
+- [SIVIC — Persones vacunades enfront la grip i la COVID-19 (`hxw8-ertk`)](https://analisi.transparenciacatalunya.cat/d/hxw8-ertk)
 - [Àrees Bàsiques de Salut (`tqzv-uu8e`)](https://analisi.transparenciacatalunya.cat/d/tqzv-uu8e)
 - [Població per Àrea Bàsica de Salut (`ftq4-h9vk`)](https://analisi.transparenciacatalunya.cat/d/ftq4-h9vk)
 - [Equipaments de Catalunya (`8gmd-gz7i`)](https://analisi.transparenciacatalunya.cat/d/8gmd-gz7i)

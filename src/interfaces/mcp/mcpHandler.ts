@@ -55,7 +55,7 @@ const MCP_TOOLS = [
     name: 'get_health_radiografia',
     title: 'Get Territorial Health Overview',
     description:
-      'Get an objective territorial health overview (ABS, population, Central de Resultats indicators, nearby CAP/CUAP/hospitals and DEA defibrillators) for WGS84 coordinates inside Catalonia.',
+      'Get a live 2026 territorial health overview (ABS boundary, RCA population 65+, SIVIC weekly respiratory infections, SIVIC 60+ flu/COVID-19 vaccination coverage, nearby CAP/CUAP/hospitals and DEA defibrillators) for WGS84 coordinates inside Catalonia.',
     inputSchema: {
       type: 'object',
       properties: {
