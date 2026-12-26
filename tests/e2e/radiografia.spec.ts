@@ -35,6 +35,7 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#card-quick-access')).toContainText('CAP Roger de Flor');
     await expect(page.locator('#card-quick-access')).toContainText('CUAP Dos de Maig');
     await expect(page.locator('#card-quick-access')).toContainText('Hospital de la Santa Creu i Sant Pau');
+    await expect(page.locator('#card-quick-access')).toContainText('en línia recta (GPS)');
     await expect(page.locator('#btn-share')).toBeVisible();
     await expect(page.locator('#card-abs')).toContainText('Barcelona - Eixample Dreta');
     await expect(page.locator('#card-abs > p')).toHaveAttribute('translate', 'no');
@@ -42,6 +43,7 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#card-abs')).toContainText('2026');
     await expect(page.locator('#card-abs')).toContainText('CAT');
     await expect(page.locator('#card-primary-care')).toContainText('2022');
+    await expect(page.locator('#card-primary-care')).toContainText('no per edifici físic');
     await expect(page.locator('#card-primary-care')).toContainText('CAT');
     await expect(page.locator('#card-primary-care')).toContainText('€/any');
     await expect(page.locator('#card-primary-care')).toContainText('receptes/any');
@@ -59,6 +61,8 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#panel-guide')).toContainText('No es un ranking entre CAP:');
     await expect(page.locator('#panel-guide')).toContainText('Por encima de la media');
     await expect(page.locator('#panel-guide a')).toHaveAttribute('href', /lamevasalut\.gencat\.cat/);
+    await expect(page.locator('#card-quick-access')).toContainText('en línea recta (GPS)');
+    await expect(page.locator('#card-primary-care')).toContainText('no por edificio físico');
     await expect(page.locator('#card-primary-care')).toContainText('€/año');
     await expect(page.locator('#card-primary-care')).toContainText('recetas/año');
     await expect(page.locator('#card-primary-care')).toContainText('benzodiazepinas');
