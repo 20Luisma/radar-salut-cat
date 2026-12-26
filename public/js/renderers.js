@@ -183,6 +183,7 @@ export function renderWaitingListsCard(container, report, lang) {
 export function renderSourcesCard(container, report, lang) {
   clearNode(container);
   container.appendChild(el('h3', '', t(lang, 'sourcesHeading')));
+  container.appendChild(el('p', 'card-subtitle', t(lang, 'sourcesDisclaimer')));
   const list = el('ul', 'source-list');
   for (const source of Object.values(report.sources)) {
     const li = el('li', 'source-item');
