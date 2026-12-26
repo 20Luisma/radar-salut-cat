@@ -6,8 +6,9 @@ import {
   renderAbsCard,
   renderDeaCard,
   renderFacilitiesCard,
-  renderPrimaryCareCard,
   renderQuickAccessCard,
+  renderSivicEpidemiologyCard,
+  renderSivicVaccinationCard,
   renderSourcesCard,
   renderWaitingListsCard
 } from './renderers.js';
@@ -94,7 +95,8 @@ const refs = {
   banner: document.getElementById('report-banner'),
   cardQuickAccess: document.getElementById('card-quick-access'),
   cardAbs: document.getElementById('card-abs'),
-  cardPrimaryCare: document.getElementById('card-primary-care'),
+  cardSivicEpi: document.getElementById('card-sivic-epi'),
+  cardSivicVac: document.getElementById('card-sivic-vac'),
   cardFacilities: document.getElementById('card-facilities'),
   cardDea: document.getElementById('card-dea'),
   cardWaiting: document.getElementById('card-waiting-lists'),
@@ -160,7 +162,8 @@ function renderReport(report) {
   );
   if (refs.cardQuickAccess) renderQuickAccessCard(refs.cardQuickAccess, report, state.lang);
   if (refs.cardAbs) renderAbsCard(refs.cardAbs, report, state.lang);
-  if (refs.cardPrimaryCare) renderPrimaryCareCard(refs.cardPrimaryCare, report, state.lang);
+  if (refs.cardSivicEpi) renderSivicEpidemiologyCard(refs.cardSivicEpi, report, state.lang);
+  if (refs.cardSivicVac) renderSivicVaccinationCard(refs.cardSivicVac, report, state.lang);
   if (refs.cardFacilities) renderFacilitiesCard(refs.cardFacilities, report, state.lang);
   if (refs.cardDea) renderDeaCard(refs.cardDea, report, state.lang);
   if (refs.cardWaiting) renderWaitingListsCard(refs.cardWaiting, report, state.lang);

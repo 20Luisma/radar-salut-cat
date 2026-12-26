@@ -75,20 +75,24 @@ describe('REST API endpoints', () => {
     const report = (await radioOk.json()) as {
       abs: { code: string } | null;
       population: { year: number } | null;
-      primaryCare: { year: number } | null;
+      epidemiology: { latestWeek: { year: number; epidemiologicalWeek: number } } | null;
+      vaccination: { campaigns: Array<{ campaign: string }> } | null;
       nearestResources: { hospital: { id: string } | null };
       benchmarks: {
         population: { absCount: number } | null;
-        primaryCare: { catalunyaSpendingPerCapitaEur: number | null } | null;
+        epidemiology: { catalunyaTotalRatePer100k: number | null } | null;
+        vaccination: { byCampaign: Record<string, { catalunyaCoveragePct: number }> } | null;
       };
       waitingLists: { url: string };
     };
     expect(report.abs?.code).toBe('054');
     expect(report.population?.year).toBe(2026);
-    expect(report.primaryCare?.year).toBe(2022);
+    expect(report.epidemiology?.latestWeek.year).toBe(2026);
+    expect(report.vaccination?.campaigns[0]?.campaign).toBe('Grip: Campanya 2026');
     expect(report.nearestResources.hospital?.id).toBe('fx-hosp-bcn-1');
     expect(report.benchmarks.population?.absCount).toBe(3);
-    expect(report.benchmarks.primaryCare?.catalunyaSpendingPerCapitaEur).toBe(197.78);
+    expect(report.benchmarks.epidemiology?.catalunyaTotalRatePer100k).not.toBeNull();
+    expect(report.benchmarks.vaccination?.byCampaign['Grip: Campanya 2026']?.catalunyaCoveragePct).toBe(42.35);
     expect(report.waitingLists.url).toContain('llistes-espera');
     expect(JSON.stringify(report)).not.toContain('titular');
 

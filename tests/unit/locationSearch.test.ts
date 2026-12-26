@@ -55,6 +55,34 @@ function makeFakeRepo(): SalutRepository {
       stale: false,
       attribution: buildAttribution(DATASET_IDS.PRIMARY_CARE, 'PC CAT')
     }),
+    getSivicEpidemiologyByAbs: async () => ({
+      ok: true,
+      data: null,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.SIVIC_INFECTIONS, 'SIVIC Epi')
+    }),
+    getSivicEpidemiologyCatalunya: async () => ({
+      ok: true,
+      data: null,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.SIVIC_INFECTIONS, 'SIVIC Epi CAT')
+    }),
+    getSivicVaccinationByAbs: async () => ({
+      ok: true,
+      data: null,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.SIVIC_VACCINATION, 'SIVIC Vac')
+    }),
+    getSivicVaccinationCatalunya: async () => ({
+      ok: true,
+      data: null,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.SIVIC_VACCINATION, 'SIVIC Vac CAT')
+    }),
     getHealthFacilities: async () => ({
       ok: true,
       data: [...FIXTURE_FACILITIES],

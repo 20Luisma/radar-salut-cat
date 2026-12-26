@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Open Data](https://img.shields.io/badge/Open%20Data-CC%20BY%204.0-0284c7)](https://analisi.transparenciacatalunya.cat)
 
-Public, open-source, zero-cost web application (**no mandatory accounts, no paid API keys**) providing an objective overview of **public primary-care indicators (CAP/ABS), healthcare facilities, and automated external defibrillators (AED/DEA) across Catalonia**, powered by official open data from **Transparència Catalunya / Departament de Salut / CatSalut** (CC BY 4.0).
+Public, open-source, zero-cost web application (**no mandatory accounts, no paid API keys**) built exclusively on **live 2026 official open data**: **weekly respiratory infection surveillance (SIVIC), 60+ flu/COVID-19 vaccination coverage, ABS demographics, healthcare facilities, and automated external defibrillators (AED/DEA) across Catalonia**, powered by **Transparència Catalunya / Departament de Salut / CatSalut** (CC BY 4.0).
 
 > **Live production:** [`https://salut.creawebes.com`](https://salut.creawebes.com) — REST API, stateless MCP server (`POST /mcp`), and bilingual web UI with locally served Leaflet (**ITV 7/7 `APTO`**).
 
@@ -27,10 +27,11 @@ Public, open-source, zero-cost web application (**no mandatory accounts, no paid
 - **Interactive health map (local Leaflet + OpenStreetMap):** click anywhere in Catalonia, official Basic Health Area (ABS) boundary polygon, configurable radius (`1 km`, `2 km`, `5 km`, `10 km`), toggleable layers (`CAP`, `CUAP / Continuing Care`, `Hospitals`, `DEA`), and safe popups.
 - **Cascading territorial selector:** closed dropdowns for **Health Region**, **Municipality** (multi-ABS cities appear once), and conditional **Neighborhood / CAP**, alongside quick-access presets, optional browser geolocation, and shareable URLs (`?lat=&lng=&radius=&lang=`).
 - **Built-in citizen & open-data guide:** balanced left column focused on residents and open-data/AI analysis (API and MCP), explicitly distinguishing official series (`RCA 2026` vs. `AQuAS 2022`), clarifying ABS territorial scope (not per physical building) and straight-line GPS proximity, non-ranking disclaimer, official quick contacts (`061`, `112`, and *La Meva Salut*), waiting-lists link, and source attribution.
-- **Official data overview:**
-  - Registered ABS population (`ftq4-h9vk`, updated through 2026) and `% >= 65` years.
-  - Central de Resultats primary-care indicators (`tt92-bngg`, latest published year 2022) with exact `n/d` and `n/d2` aggregation: annual per-assigned-resident AP contract spending (`€/year`), pharmacy & real cost (`APEI`), clinical quality & ESSENCIAL prescribing (`APEE`/`APAD`: benzodiazepines, antibiotics, hypertension, diabetes, polymedication), and digital health (`APTI`: *eConsulta* and *La Meva Salut*), benchmarked against Catalonia averages.
-  - Nearby healthcare facilities (`8gmd-gz7i`) with category counts, distances, and schedules.
+- **Live 2026 official data overview:**
+  - Registered ABS population (`ftq4-h9vk`, 2026 series), `% >= 65` years, and socioeconomic quartile (`ISC 1–4`).
+  - **SIVIC weekly epidemiological radar (`44sy-txnv`, Dec 2026):** weekly primary-care cases per diagnostic in each ABS (ARI, flu, pharyngitis, pneumonia, COVID-19, bronchiolitis), week-over-week change, and rate per 100k residents benchmarked against Catalonia.
+  - **SIVIC 60+ vaccination (`hxw8-ertk`, Dec 2026):** flu (2026 ongoing & 2025) and COVID-19 (2026) coverage per ABS versus Catalonia averages.
+  - Nearby healthcare facilities (`8gmd-gz7i`) with category counts, distances, and schedules directly from the official catalogue.
   - Nearby DEA defibrillators (`wpud-ukyg`) with personal holder names excluded.
   - Direct link to the official **CatSalut waiting-lists portal**.
 - **Accessible and bilingual:** **Catalan and neutral Spanish** UI, light/dark theme, **WCAG 2.1 AA**, and strict **CSP `'self'`**.
@@ -69,7 +70,8 @@ flowchart LR
 
 **Key engineering decisions and real problems solved:**
 - **GDPR privacy at the source:** the `titular` field in the DEA registry (`wpud-ukyg`) can contain individual names; it is excluded upstream in the Socrata `$select` allowlist and never cached or exposed.
-- **Exact statistical aggregation:** Central de Resultats (`tt92-bngg`) holds millions of rows; it is queried on demand per `codi_abs_c` by summing numerators `n` and denominators `d` via SoQL (never averaging percentages or downloading the full dataset).
+- **Exact live SIVIC aggregation:** weekly syndromic (`44sy-txnv`) and vaccination (`hxw8-ertk`) datasets are queried on demand per `codi_abs`, sorting weeks strictly by `data_final DESC` (never by the `setmana_epidemiologica` string) and computing exact rates per 100k and 60+ coverage against Catalonia.
+- **100% current datasets (no mixed 2022 series):** web UI, REST, and MCP exclusively serve live 2026 sources (see [`ADR-002`](docs/adr/ADR-002-datos-vivos-sivic-2026.md)).
 - **Strict CSP `'self'` without duplicating bundles:** Leaflet is served through an explicit allowlist directly from `node_modules/leaflet/dist` under `/vendor/leaflet/*`, paired with anti-XSS DOM building (`textContent`) and semantic `<progress>` meters with zero inline styles.
 - **Resilience to upstream outages:** parallel `Promise.allSettled` orchestration, atomic JSON disk cache (`tmp + rename` with SHA-256 anti-collision digest), and stale-while-error fallback with per-source status reporting.
 
@@ -103,7 +105,8 @@ flowchart LR
 
 ## Verified official sources (CC BY 4.0)
 
-- [Central de Resultats — Primary Care (`tt92-bngg`)](https://analisi.transparenciacatalunya.cat/d/tt92-bngg)
+- [SIVIC — Weekly primary-care infection surveillance (`44sy-txnv`)](https://analisi.transparenciacatalunya.cat/d/44sy-txnv)
+- [SIVIC — Flu & COVID-19 vaccination coverage (`hxw8-ertk`)](https://analisi.transparenciacatalunya.cat/d/hxw8-ertk)
 - [Basic Health Areas — ABS (`tqzv-uu8e`)](https://analisi.transparenciacatalunya.cat/d/tqzv-uu8e)
 - [Population by Basic Health Area (`ftq4-h9vk`)](https://analisi.transparenciacatalunya.cat/d/ftq4-h9vk)
 - [Catalonia Public Facilities (`8gmd-gz7i`)](https://analisi.transparenciacatalunya.cat/d/8gmd-gz7i)

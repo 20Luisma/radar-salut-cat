@@ -94,6 +94,16 @@ export function renderAbsCard(container, report, lang) {
     }
     grid.appendChild(agingBox);
   }
+
+  const quartile = report.epidemiology?.socioeconomicQuartile;
+  if (Number.isInteger(quartile) && quartile >= 1 && quartile <= 4) {
+    const iseBox = makeStatBox(
+      t(lang, 'socioeconomicLabel'),
+      t(lang, 'socioeconomicValue', { q: quartile })
+    );
+    iseBox.appendChild(el('div', 'bench-line', t(lang, 'socioeconomicScale')));
+    grid.appendChild(iseBox);
+  }
   container.appendChild(grid);
 }
 
@@ -196,4 +206,8 @@ export function renderSourcesCard(container, report, lang) {
   container.appendChild(list);
 }
 
-export { renderPrimaryCareCard, renderQuickAccessCard } from './clinicalRenderers.js';
+export {
+  renderQuickAccessCard,
+  renderSivicEpidemiologyCard,
+  renderSivicVaccinationCard
+} from './clinicalRenderers.js';

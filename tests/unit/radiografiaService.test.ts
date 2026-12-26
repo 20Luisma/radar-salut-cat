@@ -16,6 +16,12 @@ import {
   FIXTURE_PRIMARY_CARE,
   FIXTURE_PRIMARY_CARE_CATALUNYA
 } from '../../src/infrastructure/fixtures/offlineFixtures.js';
+import {
+  FIXTURE_SIVIC_EPIDEMIOLOGY,
+  FIXTURE_SIVIC_EPIDEMIOLOGY_CATALUNYA,
+  FIXTURE_SIVIC_VACCINATION,
+  FIXTURE_SIVIC_VACCINATION_CATALUNYA
+} from '../../src/infrastructure/fixtures/sivicFixtures.js';
 import { DATASET_IDS, buildAttribution } from '../../src/infrastructure/socrata/datasets.js';
 import type { SalutRepository } from '../../src/infrastructure/socrata/salutRepository.js';
 
@@ -56,6 +62,34 @@ function createFakeRepo(overrides: Partial<SalutRepository> = {}): SalutReposito
       stale: false,
       attribution: buildAttribution(DATASET_IDS.PRIMARY_CARE, 'PC CAT')
     }),
+    getSivicEpidemiologyByAbs: async (code) => ({
+      ok: true,
+      data: FIXTURE_SIVIC_EPIDEMIOLOGY[code] ?? null,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.SIVIC_INFECTIONS, 'SIVIC Epi')
+    }),
+    getSivicEpidemiologyCatalunya: async () => ({
+      ok: true,
+      data: FIXTURE_SIVIC_EPIDEMIOLOGY_CATALUNYA,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.SIVIC_INFECTIONS, 'SIVIC Epi CAT')
+    }),
+    getSivicVaccinationByAbs: async (code) => ({
+      ok: true,
+      data: FIXTURE_SIVIC_VACCINATION[code] ?? null,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.SIVIC_VACCINATION, 'SIVIC Vac')
+    }),
+    getSivicVaccinationCatalunya: async () => ({
+      ok: true,
+      data: FIXTURE_SIVIC_VACCINATION_CATALUNYA,
+      fromCache: false,
+      stale: false,
+      attribution: buildAttribution(DATASET_IDS.SIVIC_VACCINATION, 'SIVIC Vac CAT')
+    }),
     getHealthFacilities: async () => ({
       ok: true,
       data: [...FIXTURE_FACILITIES],
@@ -81,7 +115,9 @@ describe('RadiografiaService', () => {
     const bcn = await service.getRadiografia(41.3888, 2.1618, 3_000);
     expect(bcn.abs?.code).toBe('054');
     expect(bcn.population?.year).toBe(2026);
-    expect(bcn.primaryCare?.year).toBe(2022);
+    expect(bcn.epidemiology?.latestWeek.year).toBe(2026);
+    expect(bcn.epidemiology?.socioeconomicQuartile).toBe(1);
+    expect(bcn.vaccination?.campaigns[0]?.seasonYear).toBe(2026);
     expect(bcn.facilities.countsByCategory.cap).toBeGreaterThanOrEqual(1);
     expect(bcn.dea.total).toBe(1);
     expect(bcn.dea.nearestMeters).not.toBeNull();
@@ -89,8 +125,11 @@ describe('RadiografiaService', () => {
     expect(bcn.nearestResources.cap?.id).toBe('fx-cap-bcn-1');
     expect(bcn.nearestResources.hospital?.id).toBe('fx-hosp-bcn-1');
     expect(bcn.benchmarks.population?.absCount).toBe(3);
-    expect(bcn.benchmarks.primaryCare?.catalunyaSpendingPerCapitaEur).toBe(197.78);
+    expect(bcn.benchmarks.epidemiology?.latestWeek.year).toBe(2026);
+    expect(bcn.benchmarks.vaccination?.byCampaign['Grip: Campanya 2026']?.catalunyaCoveragePct).toBe(42.35);
     expect(bcn.sources.abs.ok).toBe(true);
+    expect(bcn.sources.epidemiology.ok).toBe(true);
+    expect(bcn.sources.vaccination.ok).toBe(true);
 
     const girona = await service.getRadiografia(41.9818, 2.8237, 2_000);
     expect(girona.abs?.code).toBe('121');
@@ -101,7 +140,8 @@ describe('RadiografiaService', () => {
     const report = await service.getRadiografia(41.1189, 1.2445, 2_000);
     expect(report.abs).toBeNull();
     expect(report.population).toBeNull();
-    expect(report.primaryCare).toBeNull();
+    expect(report.epidemiology).toBeNull();
+    expect(report.vaccination).toBeNull();
     expect(report.dea.total).toBe(0);
     expect(report.dea.nearestMeters).toBeNull();
   });

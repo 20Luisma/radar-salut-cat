@@ -7,6 +7,8 @@ export const DATASET_IDS = {
   ABS_AREAS: 'tqzv-uu8e',
   ABS_POPULATION: 'ftq4-h9vk',
   PRIMARY_CARE: 'tt92-bngg',
+  SIVIC_INFECTIONS: '44sy-txnv',
+  SIVIC_VACCINATION: 'hxw8-ertk',
   HEALTH_FACILITIES: '8gmd-gz7i',
   DEA_DEVICES: 'wpud-ukyg'
 } as const;
@@ -37,6 +39,8 @@ export const CACHE_TTL_MS = {
   ABS_AREAS: 7 * DAY_MS,
   ABS_POPULATION: 7 * DAY_MS,
   PRIMARY_CARE: DAY_MS,
+  SIVIC_INFECTIONS: 6 * HOUR_MS,
+  SIVIC_VACCINATION: 12 * HOUR_MS,
   HEALTH_FACILITIES: DAY_MS,
   DEA_DEVICES: 12 * HOUR_MS
 } as const;

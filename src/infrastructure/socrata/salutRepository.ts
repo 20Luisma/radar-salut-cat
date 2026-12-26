@@ -15,7 +15,10 @@ import type {
   DeaDevice,
   HealthFacility,
   PrimaryCareSummary,
-  RepositoryResult
+  RepositoryResult,
+  SivicCatalunyaEpidemiology,
+  SivicEpidemiologySummary,
+  SivicVaccinationSummary
 } from '../../domain/types.js';
 import type { JsonDiskCache } from '../cache/jsonCache.js';
 import type { AppConfig } from '../config.js';
@@ -35,6 +38,7 @@ import {
   PRIMARY_CARE_INDICATOR_CODES,
   buildAttribution
 } from './datasets.js';
+import { SivicDataLoader } from './sivicRepository.js';
 import { escapeSoqlLiteral, type SocrataClient } from './socrataClient.js';
 
 export interface SalutRepository {
@@ -43,6 +47,15 @@ export interface SalutRepository {
   getAbsPopulationMap(): Promise<RepositoryResult<Record<string, AbsPopulation>>>;
   getPrimaryCareByAbs(absCode: string): Promise<RepositoryResult<PrimaryCareSummary | null>>;
   getPrimaryCareCatalunyaBenchmark(): Promise<RepositoryResult<PrimaryCareSummary | null>>;
+  getSivicEpidemiologyByAbs(
+    absCode: string,
+    absPopulation?: number
+  ): Promise<RepositoryResult<SivicEpidemiologySummary | null>>;
+  getSivicEpidemiologyCatalunya(): Promise<RepositoryResult<SivicCatalunyaEpidemiology | null>>;
+  getSivicVaccinationByAbs(
+    absCode: string
+  ): Promise<RepositoryResult<SivicVaccinationSummary | null>>;
+  getSivicVaccinationCatalunya(): Promise<RepositoryResult<SivicVaccinationSummary | null>>;
   getHealthFacilities(): Promise<RepositoryResult<HealthFacility[]>>;
   getDeaInBoundingBox(bbox: BoundingBox): Promise<RepositoryResult<DeaDevice[]>>;
 }
@@ -83,12 +96,19 @@ export class SalutDataRepository implements SalutRepository {
   private readonly cache: JsonDiskCache;
   private readonly client: SocrataClient;
   private readonly logger: ErrorLogger;
+  private readonly sivic: SivicDataLoader;
 
   constructor(deps: SalutRepositoryDeps) {
     this.config = deps.config;
     this.cache = deps.cache;
     this.client = deps.client;
     this.logger = deps.logger;
+    this.sivic = new SivicDataLoader({
+      config: deps.config,
+      client: deps.client,
+      fetchWithCache: (cacheKey, ttlMs, attribution, loader) =>
+        this.fetchWithCache(cacheKey, ttlMs, attribution, loader)
+    });
   }
 
   private async fetchWithCache<T>(
@@ -281,6 +301,27 @@ export class SalutDataRepository implements SalutRepository {
         return aggregatePrimaryCareIndicators('CAT', rows);
       }
     );
+  }
+
+  async getSivicEpidemiologyByAbs(
+    absCode: string,
+    absPopulation?: number
+  ): Promise<RepositoryResult<SivicEpidemiologySummary | null>> {
+    return this.sivic.getEpidemiologyByAbs(absCode, absPopulation);
+  }
+
+  async getSivicEpidemiologyCatalunya(): Promise<RepositoryResult<SivicCatalunyaEpidemiology | null>> {
+    return this.sivic.getEpidemiologyCatalunya();
+  }
+
+  async getSivicVaccinationByAbs(
+    absCode: string
+  ): Promise<RepositoryResult<SivicVaccinationSummary | null>> {
+    return this.sivic.getVaccinationByAbs(absCode);
+  }
+
+  async getSivicVaccinationCatalunya(): Promise<RepositoryResult<SivicVaccinationSummary | null>> {
+    return this.sivic.getVaccinationCatalunya();
   }
 
   async getHealthFacilities(): Promise<RepositoryResult<HealthFacility[]>> {
