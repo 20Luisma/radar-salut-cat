@@ -47,7 +47,7 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#card-primary-care')).toHaveCount(0);
     await expect(page.locator('#card-sivic-epi')).toContainText('Set. 51 / 2026');
     await expect(page.locator('#card-sivic-epi')).toContainText('Grip');
-    await expect(page.locator('#card-sivic-epi')).toContainText('100k');
+    await expect(page.locator('#card-sivic-epi')).toContainText('per 100.000 hab.');
     await expect(page.locator('#card-sivic-vac')).toContainText('Grip 60+ · Campanya 2026');
     await expect(page.locator('#card-sivic-vac')).toContainText('COVID-19 60+ · Campanya 2026');
     await expect(page.locator('#card-sivic-vac')).toContainText('CAT');
@@ -63,6 +63,7 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#panel-utility')).toContainText('¿Para qué sirve Radar Salut CAT?');
     await expect(page.locator('#panel-utility')).toContainText('Datos abiertos, análisis e IA (API / MCP)');
     await expect(page.locator('#panel-guide')).toContainText('Índice socioeconómico (ISC 1–4):');
+    await expect(page.locator('#panel-guide')).toContainText('Tasa por 100.000 hab.:');
     await expect(page.locator('#panel-guide')).toContainText('061 Salut Respon');
     await expect(page.locator('#panel-guide')).toContainText('112 Emergencias');
     await expect(page.locator('#panel-guide')).toContainText('No es un ranking entre CAP:');
@@ -72,6 +73,7 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#card-quick-access')).toContainText('en línea recta (GPS)');
     await expect(page.locator('#card-sivic-epi')).toContainText('Sem. 51 / 2026');
     await expect(page.locator('#card-sivic-epi')).toContainText('Gripe');
+    await expect(page.locator('#card-sivic-epi')).toContainText('por 100.000 hab.');
     await expect(page.locator('#card-sivic-epi')).toContainText('no por edificio físico');
     await expect(page.locator('#card-sivic-vac')).toContainText('Gripe 60+ · Campaña 2026');
     await expect(page.locator('#card-sivic-vac')).toContainText('COVID-19 60+ · Campaña 2026');
