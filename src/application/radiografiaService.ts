@@ -50,8 +50,8 @@ export const WAITING_LISTS_OFFICIAL_LINK = {
 } as const;
 
 export const LEGAL_DISCLAIMER = {
-  ca: 'Radar Salut CAT és un visor independent i no oficial. No ofereix consell mèdic ni diagnòstics.',
-  es: 'Radar Salut CAT es un visor independiente y no oficial. No ofrece asesoramiento médico ni diagnósticos.'
+  ca: 'Radar Salut CAT és un visor independent i no oficial. No ofereix consell mèdic ni diagnòstics. Les dades es mostren tal qual les publiquen els portals oficials de la Generalitat de Catalunya i el CatSalut; la seva exactitud, vigència i possibles errates corresponen exclusivament a l’organisme emissor.',
+  es: 'Radar Salut CAT es un visor independiente y no oficial. No ofrece asesoramiento médico ni diagnósticos. Los datos se muestran tal cual los publican los portales oficiales de la Generalitat de Catalunya y el CatSalut; su exactitud, vigencia y posibles erratas corresponden exclusivamente al organismo emisor.'
 } as const;
 
 export interface AbsListItem {

@@ -54,6 +54,8 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#card-facilities')).toContainText('CAP Roger de Flor');
     await expect(page.locator('#card-facilities')).toContainText('Equipaments de la Generalitat');
     await expect(page.locator('#card-waiting-lists a')).toHaveAttribute('href', /llistes-espera/);
+    await expect(page.locator('#card-sources')).toContainText('corresponen exclusivament a l’organisme emissor');
+    await expect(page.locator('.site-footer')).toContainText('no es responsabilitza');
 
     // Switch language to neutral Spanish and verify translations without voseo or stale 2022 data.
     await page.locator('#btn-lang-es').click();
@@ -78,6 +80,8 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#card-sivic-vac')).toContainText('Gripe 60+ · Campaña 2026');
     await expect(page.locator('#card-sivic-vac')).toContainText('COVID-19 60+ · Campaña 2026');
     await expect(page.locator('#card-facilities')).toContainText('Equipaments de la Generalitat');
+    await expect(page.locator('#card-sources')).toContainText('corresponden exclusivamente al organismo emisor');
+    await expect(page.locator('.site-footer')).toContainText('no se responsabiliza');
     const bodyTextEs = await page.locator('body').innerText();
     expect(bodyTextEs).not.toContain('2022');
     expect(bodyTextEs).not.toMatch(/\b(buscá|hacé|podés|tenés|querés|tocá)\b/i);

@@ -135,12 +135,14 @@ const STRINGS = {
     waitingListsHeading: "Llistes d'espera oficials",
     waitingListsLink: 'Obre el portal oficial del CatSalut',
     sourcesHeading: 'Fonts oficials i estat (CC BY 4.0)',
+    sourcesDisclaimer:
+      'Totes les dades es consulten automàticament als portals oberts de la Generalitat / CatSalut sense alterar-les; la seva exactitud, vigència i possibles errates corresponen exclusivament a l’organisme emissor.',
     sourceOkLive: 'En línia',
     sourceOkCache: 'Caché',
     sourceStale: 'Caché antiga',
     sourceError: 'No disponible',
     footerDisclaimer:
-      'Avís legal: Radar Salut CAT és un visor independent i open-source (CREAWEBES · llicència MIT). No ofereix consell mèdic ni diagnòstics. Fonts oficials Generalitat de Catalunya / CatSalut (CC BY 4.0).',
+      'Avís legal: Radar Salut CAT és un visor independent i open-source (CREAWEBES · llicència MIT). No ofereix consell mèdic ni diagnòstics. Les dades es mostren tal qual les publiquen la Generalitat de Catalunya i el CatSalut (CC BY 4.0); CREAWEBES no es responsabilitza d’errates, omissions o retards en les fonts d’origen.',
     cat_cap: 'CAP',
     cat_cuap: 'CUAP / Continuada',
     cat_hospital: 'Hospital',
@@ -285,12 +287,14 @@ const STRINGS = {
     waitingListsHeading: 'Listas de espera oficiales',
     waitingListsLink: 'Abrir el portal oficial del CatSalut',
     sourcesHeading: 'Fuentes oficiales y estado (CC BY 4.0)',
+    sourcesDisclaimer:
+      'Todos los datos se consultan automáticamente en los portales abiertos de la Generalitat / CatSalut sin alterarlos; su exactitud, vigencia y posibles erratas corresponden exclusivamente al organismo emisor.',
     sourceOkLive: 'En línea',
     sourceOkCache: 'Caché',
     sourceStale: 'Caché antigua',
     sourceError: 'No disponible',
     footerDisclaimer:
-      'Aviso legal: Radar Salut CAT es un visor independiente y open-source (CREAWEBES · licencia MIT). No ofrece asesoramiento médico ni diagnósticos. Fuentes oficiales Generalitat de Catalunya / CatSalut (CC BY 4.0).',
+      'Aviso legal: Radar Salut CAT es un visor independiente y open-source (CREAWEBES · licencia MIT). No ofrece asesoramiento médico ni diagnósticos. Los datos se muestran tal cual los publican la Generalitat de Catalunya y el CatSalut (CC BY 4.0); CREAWEBES no se responsabiliza de erratas, omisiones o retrasos en las fuentes de origen.',
     cat_cap: 'CAP',
     cat_cuap: 'CUAP / Continuada',
     cat_hospital: 'Hospital',
