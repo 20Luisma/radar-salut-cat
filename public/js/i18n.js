@@ -42,6 +42,9 @@ const STRINGS = {
     guideIseTitle: 'Índex socioeconòmic (ISC 1–4):',
     guideIseBody:
       'Classifica l’ABS per quartils oficials (1 = nivell socioeconòmic més alt · 4 = major vulnerabilitat).',
+    guideRateTitle: 'Taxa per 100.000 hab.:',
+    guideRateBody:
+      'Permet comparar barris grans i petits en igualtat de condicions (100 per 100.000 hab. equival a 1 cas per cada 1.000 veïns).',
     guideContextTitle: 'No és un rànquing entre CAP:',
     guideContextBody:
       'Els valors descriuen context territorial i depenen de l’edat, la cronicitat, el nivell socioeconòmic i l’ús de sanitat privada de cada zona.',
@@ -101,9 +104,9 @@ const STRINGS = {
     sivicVsPrevWeek: 'vs sem. ant.',
     sivicVsPrevShort: 'sem.',
     sivicCasesUnit: 'casos',
-    sivicCatRate: 'CAT: {avg} / 100k',
-    sivicDiagRateBench: '{rate} / 100k (CAT: {cat})',
-    sivicDiagRateOnly: '{rate} / 100k',
+    sivicCatRate: 'Mitjana CAT: {avg} per 100.000 hab.',
+    sivicDiagRateBench: '{rate} per 100.000 hab. (mitjana CAT: {cat})',
+    sivicDiagRateOnly: '{rate} per 100.000 hab.',
     sivicVacHeading: 'Vacunació 60+ (SIVIC)',
     sivicVacEmpty: 'Sense dades de vacunació recents disponibles per a aquesta ABS.',
     sivicVacSubtitle:
@@ -189,6 +192,9 @@ const STRINGS = {
     guideIseTitle: 'Índice socioeconómico (ISC 1–4):',
     guideIseBody:
       'Clasifica la ABS por cuartiles oficiales (1 = nivel socioeconómico más alto · 4 = mayor vulnerabilidad).',
+    guideRateTitle: 'Tasa por 100.000 hab.:',
+    guideRateBody:
+      'Permite comparar barrios grandes y pequeños en igualdad de condiciones (100 por 100.000 hab. equivale a 1 caso por cada 1.000 vecinos).',
     guideContextTitle: 'No es un ranking entre CAP:',
     guideContextBody:
       'Los valores describen contexto territorial y dependen de la edad, la cronicidad, el nivel socioeconómico y el uso de sanidad privada de cada zona.',
@@ -248,9 +254,9 @@ const STRINGS = {
     sivicVsPrevWeek: 'vs sem. ant.',
     sivicVsPrevShort: 'sem.',
     sivicCasesUnit: 'casos',
-    sivicCatRate: 'CAT: {avg} / 100k',
-    sivicDiagRateBench: '{rate} / 100k (CAT: {cat})',
-    sivicDiagRateOnly: '{rate} / 100k',
+    sivicCatRate: 'Media CAT: {avg} por 100.000 hab.',
+    sivicDiagRateBench: '{rate} por 100.000 hab. (media CAT: {cat})',
+    sivicDiagRateOnly: '{rate} por 100.000 hab.',
     sivicVacHeading: 'Vacunación 60+ (SIVIC)',
     sivicVacEmpty: 'Sin datos de vacunación recientes disponibles para esta ABS.',
     sivicVacSubtitle:
