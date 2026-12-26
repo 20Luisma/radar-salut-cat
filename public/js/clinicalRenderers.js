@@ -82,7 +82,7 @@ function renderKpiGroup(container, title, codes, byCode, pcBench, lang) {
   for (const ind of items) {
     const item = el('li');
     const head = el('div', 'kpi-item-head');
-    head.appendChild(el('span', '', t(lang, `ind_${ind.code}`) || ind.name));
+    head.appendChild(el('span', '', t(lang, `ind_${ind.code}`, { year: ind.year }) || ind.name));
     const unitLabel = ind.unit === '%' ? '%' : ind.unit;
     head.appendChild(el('strong', '', `${formatNumber(ind.value, lang)} ${unitLabel}`));
     item.appendChild(head);
@@ -167,12 +167,15 @@ export function renderQuickAccessCard(container, report, lang) {
 /** Renders Central de Resultats primary-care KPIs grouped with official Catalunya benchmarks. */
 export function renderPrimaryCareCard(container, report, lang) {
   clearNode(container);
-  container.appendChild(el('h3', '', t(lang, 'primaryCareHeading')));
   if (!report.primaryCare || report.primaryCare.indicators.length === 0) {
+    container.appendChild(el('h3', '', t(lang, 'primaryCareHeading')));
     container.appendChild(el('p', 'item-meta', t(lang, 'primaryCareEmpty')));
     return;
   }
 
+  container.appendChild(
+    el('h3', '', t(lang, 'primaryCareHeadingYear', { year: report.primaryCare.year }))
+  );
   container.appendChild(
     el('p', 'card-subtitle', t(lang, 'primaryCareScopeNote', { year: report.primaryCare.year }))
   );
@@ -204,8 +207,9 @@ export function renderPrimaryCareCard(container, report, lang) {
   }
 
   const byCode = new Map(report.primaryCare.indicators.map((ind) => [ind.code, ind]));
-  renderPharmacyGrid(container, byCode, pcBench, report.primaryCare.year, lang);
-  renderKpiGroup(container, t(lang, 'pcGroupActivity'), ACTIVITY_CODES, byCode, pcBench, lang);
-  renderKpiGroup(container, t(lang, 'pcGroupClinical'), CLINICAL_CODES, byCode, pcBench, lang);
-  renderKpiGroup(container, t(lang, 'pcGroupDigital'), DIGITAL_CODES, byCode, pcBench, lang);
+  const year = report.primaryCare.year;
+  renderPharmacyGrid(container, byCode, pcBench, year, lang);
+  renderKpiGroup(container, t(lang, 'pcGroupActivity', { year }), ACTIVITY_CODES, byCode, pcBench, lang);
+  renderKpiGroup(container, t(lang, 'pcGroupClinical', { year }), CLINICAL_CODES, byCode, pcBench, lang);
+  renderKpiGroup(container, t(lang, 'pcGroupDigital', { year }), DIGITAL_CODES, byCode, pcBench, lang);
 }
