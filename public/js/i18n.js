@@ -75,7 +75,11 @@ const STRINGS = {
     populationLabel: 'Població oficial ({year})',
     population65Label: 'Població de 65+ anys',
     primaryCareHeading: 'Central de Resultats — Atenció Primària',
+    primaryCareScopeNote:
+      'Indicadors calculats sobre la població assignada a aquesta zona (ABS · sèrie {year}), no per edifici físic: alguns serveis (pediatria, vacunació, atenció en residències o urgències) es poden prestar en un altre centre de referència.',
     quickAccessHeading: 'Accés assistencial més proper',
+    quickAccessNote:
+      'Centres més propers en línia recta (GPS); pot no coincidir amb el teu centre o hospital de referència assignat (confirmar al 061 / La Meva Salut).',
     qaCap: 'CAP més proper',
     qaCuap: 'CUAP / Continuada',
     qaHospital: 'Hospital més proper',
@@ -213,7 +217,11 @@ const STRINGS = {
     populationLabel: 'Población oficial ({year})',
     population65Label: 'Población de 65+ años',
     primaryCareHeading: 'Central de Resultats — Atención Primaria',
+    primaryCareScopeNote:
+      'Indicadores calculados sobre la población asignada a esta zona (ABS · serie {year}), no por edificio físico: algunos servicios (pediatría, vacunación, atención en residencias o urgencias) pueden prestarse en otro centro de referencia.',
     quickAccessHeading: 'Acceso asistencial más cercano',
+    quickAccessNote:
+      'Centros más cercanos en línea recta (GPS); puede no coincidir con tu centro u hospital de referencia asignado (confirmar en 061 / La Meva Salut).',
     qaCap: 'CAP más cercano',
     qaCuap: 'CUAP / Continuada',
     qaHospital: 'Hospital más cercano',

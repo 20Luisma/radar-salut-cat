@@ -95,6 +95,13 @@
   font-size: 0.95rem;
 }
 
+.card-subtitle {
+  margin: -2px 0 10px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
 .chip-outline {
   border-color: var(--border-subtle);
   background: var(--bg-surface);

@@ -113,6 +113,7 @@ function renderKpiGroup(container, title, codes, byCode, pcBench, lang) {
 export function renderQuickAccessCard(container, report, lang) {
   clearNode(container);
   container.appendChild(el('h3', '', t(lang, 'quickAccessHeading')));
+  container.appendChild(el('p', 'card-subtitle', t(lang, 'quickAccessNote')));
   const grid = el('div', 'quick-access-grid');
   const nearest = report.nearestResources || {};
 
@@ -171,6 +172,10 @@ export function renderPrimaryCareCard(container, report, lang) {
     container.appendChild(el('p', 'item-meta', t(lang, 'primaryCareEmpty')));
     return;
   }
+
+  container.appendChild(
+    el('p', 'card-subtitle', t(lang, 'primaryCareScopeNote', { year: report.primaryCare.year }))
+  );
 
   const pcBench = report.benchmarks?.primaryCare || null;
   if (report.primaryCare.spendingPerCapitaEur !== null) {
