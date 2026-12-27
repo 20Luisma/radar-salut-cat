@@ -21,7 +21,7 @@ test.describe('Radar Salut CAT Interactive Radiografia E2E', () => {
     await expect(page.locator('#region-select')).toHaveAttribute('translate', 'no');
     await expect(page.locator('#location-select')).toHaveAttribute('translate', 'no');
     await expect(page.locator('#neighborhood-select')).toHaveAttribute('translate', 'no');
-    await expect(page.locator('#btn-lang-ca')).toHaveText('CA');
+    await expect(page.locator('#btn-lang-ca')).toHaveText('CAT');
     await expect(page.locator('#btn-lang-es')).toHaveText('ES');
 
     // Local Leaflet bundle loaded cleanly under CSP 'self'.
