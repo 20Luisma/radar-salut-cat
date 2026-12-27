@@ -17,6 +17,8 @@ test('opens private feedback widget, submits message, and closes via Escape with
   });
 
   await page.goto('/');
+  await expect(page.locator('footer a[href="https://www.creawebes.com/"]')).toBeVisible();
+  await expect(page.locator('footer a[href="https://mcp.creawebes.com/"]')).toBeVisible();
   await page.locator('#cw-feedback-trigger').click();
   await expect(page.locator('#cw-feedback-modal')).toBeVisible();
   await page.locator('#cw-fb-type').selectOption('error-datos');
