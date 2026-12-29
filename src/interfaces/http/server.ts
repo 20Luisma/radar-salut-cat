@@ -142,7 +142,13 @@ async function handleRequest(
   deps: ResolvedServerDeps
 ): Promise<void> {
   applySecurityHeaders(res);
-  const parsed = new URL(req.url ?? '/', 'http://127.0.0.1');
+  let parsed: URL;
+  try {
+    parsed = new URL(req.url ?? '/', 'http://127.0.0.1');
+  } catch {
+    sendJson(res, 400, { error: 'invalid_url' });
+    return;
+  }
 
   if (parsed.pathname === '/mcp') {
     await handleMcpRequest(req, res, deps);
