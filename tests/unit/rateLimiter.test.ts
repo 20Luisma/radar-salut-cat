@@ -7,12 +7,18 @@ function fakeReq(headers: Record<string, string | string[] | undefined>, remoteA
 }
 
 describe('rateLimiter', () => {
-  it('extracts client IP respecting trustProxy flag', () => {
-    const req = fakeReq({ 'x-forwarded-for': '203.0.113.10, 10.0.0.1' }, '127.0.0.1');
+  it('prefers X-Real-IP and last X-Forwarded-For hop respecting trustProxy flag', () => {
+    const req = fakeReq({ 'x-forwarded-for': '192.0.2.1, 203.0.113.10' }, '127.0.0.1');
     expect(extractClientIp(req, false)).toBe('127.0.0.1');
     expect(extractClientIp(req, true)).toBe('203.0.113.10');
 
-    const arrReq = fakeReq({ 'x-forwarded-for': ['198.51.100.7, 10.0.0.2'] }, '127.0.0.1');
+    const realIpReq = fakeReq(
+      { 'x-real-ip': '198.51.100.9', 'x-forwarded-for': '192.0.2.2, 203.0.113.10' },
+      '127.0.0.1'
+    );
+    expect(extractClientIp(realIpReq, true)).toBe('198.51.100.9');
+
+    const arrReq = fakeReq({ 'x-forwarded-for': ['192.0.2.3', '198.51.100.7'] }, '127.0.0.1');
     expect(extractClientIp(arrReq, true)).toBe('198.51.100.7');
     expect(extractClientIp(fakeReq({}, ''), false)).toBe('unknown');
   });

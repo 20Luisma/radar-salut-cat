@@ -19,14 +19,33 @@ interface BucketEntry {
 
 const PRUNE_THRESHOLD = 1_000;
 
-/** Extracts client IP honoring `x-forwarded-for` only when `trustProxy` is enabled. */
+function readHeaderValue(req: IncomingMessage, name: string): string {
+  const raw = req.headers[name];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+/**
+ * Extracts client IP safely, trusting proxy headers only when `trustProxy` is enabled.
+ * Prefers `X-Real-IP` and falls back to the last entry of `X-Forwarded-For`.
+ */
 export function extractClientIp(req: IncomingMessage, trustProxy: boolean): string {
   if (trustProxy) {
+    const realIp = readHeaderValue(req, 'x-real-ip');
+    if (realIp.length > 0) {
+      return realIp;
+    }
     const header = req.headers['x-forwarded-for'];
-    const raw = Array.isArray(header) ? header[0] : header;
-    const first = raw?.split(',')[0]?.trim();
-    if (first && first.length > 0) {
-      return first;
+    const rawList = Array.isArray(header) ? header.join(',') : header;
+    if (typeof rawList === 'string' && rawList.length > 0) {
+      const hops = rawList
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0);
+      const lastHop = hops[hops.length - 1];
+      if (lastHop) {
+        return lastHop;
+      }
     }
   }
   return req.socket.remoteAddress || 'unknown';
