@@ -8,6 +8,19 @@ test('opens private feedback widget, submits message, and closes via Escape with
     if (msg.type() === 'error') consoleErrors.push(msg.text());
   });
 
+  const transparentPng = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    'base64'
+  );
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::\d+)?\/|localhost(?::\d+)?\/)/, async (route) => {
+    const reqUrl = route.request().url();
+    if (reqUrl.includes('tile.openstreetmap.org')) {
+      await route.fulfill({ status: 200, contentType: 'image/png', body: transparentPng });
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  });
+
   await page.route('**/api/feedback', async (route) => {
     await route.fulfill({
       status: 201,

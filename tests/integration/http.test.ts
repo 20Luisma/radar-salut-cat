@@ -1,3 +1,4 @@
+import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -82,5 +83,20 @@ describe('HTTP server bootstrap & security', () => {
     expect((await fetch(`${baseUrl}/../.env`)).status).toBe(404);
     expect((await fetch(`${baseUrl}/.env`)).status).toBe(404);
     expect((await fetch(`${baseUrl}/no-existe`)).status).toBe(404);
+  });
+
+  it('returns 400 on malformed raw URLs like //[', async () => {
+    const baseUrl = await startTestServer();
+    const port = Number(new URL(baseUrl).port);
+
+    const badUrlStatus = await new Promise<number>((resolveStatus, reject) => {
+      const req = http.request({ host: '127.0.0.1', port, method: 'GET', path: '//[' }, (res) => {
+        res.resume();
+        res.on('end', () => resolveStatus(res.statusCode ?? 0));
+      });
+      req.on('error', reject);
+      req.end();
+    });
+    expect(badUrlStatus).toBe(400);
   });
 });
