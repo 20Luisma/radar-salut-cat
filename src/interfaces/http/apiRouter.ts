@@ -168,14 +168,27 @@ export async function handleApiRequest(
     return false;
   }
   switch (parsedUrl.pathname) {
-    case '/api/health':
+    case '/api/health': {
+      const uptimeSeconds = Math.round(process.uptime());
+      const ready = Boolean(deps.radiografiaService);
+      if (!ready) {
+        sendJson(res, 503, {
+          status: 'degraded',
+          service: 'radar-salut-cat',
+          uptimeSeconds,
+          timestamp: new Date().toISOString()
+        });
+        return true;
+      }
       sendJson(res, 200, {
         status: 'ok',
         service: 'radar-salut-cat',
         mode: deps.config.offlineFixtures ? 'fixtures' : 'live',
+        uptimeSeconds,
         timestamp: new Date().toISOString()
       });
       return true;
+    }
     case '/api/locations':
       await handleLocationsRoute(req, res, deps);
       return true;
