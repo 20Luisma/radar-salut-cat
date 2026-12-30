@@ -4,6 +4,7 @@ import {
   DEFAULT_RADIUS_METERS,
   MAX_RADIUS_METERS,
   MIN_RADIUS_METERS,
+  type RadiografiaReport,
   type RadiografiaService
 } from '../../application/radiografiaService.js';
 import { isValidGeoPoint, isWithinCatalunya } from '../../domain/geo.js';
@@ -55,7 +56,7 @@ const MCP_TOOLS = [
     name: 'get_health_radiografia',
     title: 'Get Territorial Health Overview',
     description:
-      'Get a live 2026 territorial health overview (ABS boundary, RCA population 65+, SIVIC weekly respiratory infections, SIVIC 60+ flu/COVID-19 vaccination coverage, nearby CAP/CUAP/hospitals and DEA defibrillators) for WGS84 coordinates inside Catalonia.',
+      'Get a live 2026 territorial health overview (ABS metadata, bbox & centroid, RCA population 65+, SIVIC weekly respiratory infections, SIVIC 60+ flu/COVID-19 vaccination coverage, nearby CAP/CUAP/hospitals and DEA defibrillators) for WGS84 coordinates inside Catalonia.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -141,6 +142,14 @@ function asRecord(raw: unknown): Record<string, unknown> {
     : {};
 }
 
+function toMcpRadiografia(report: RadiografiaReport) {
+  if (!report.abs) {
+    return report;
+  }
+  const { geometry: _omittedGeometry, ...absWithoutGeometry } = report.abs;
+  return { ...report, abs: absWithoutGeometry };
+}
+
 async function executeToolCall(
   name: string,
   args: Record<string, unknown>,
@@ -175,7 +184,7 @@ async function executeToolCall(
       };
     }
     const report = await deps.radiografiaService.getRadiografia(lat, lng, radius);
-    return { ok: true, result: report };
+    return { ok: true, result: toMcpRadiografia(report) };
   }
 
   if (name === 'list_catalunya_abs') {
