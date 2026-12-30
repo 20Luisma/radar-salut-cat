@@ -73,7 +73,7 @@ describe('REST API endpoints', () => {
     const radioOk = await fetch(`${baseUrl}/api/radiografia?lat=41.3888&lng=2.1618&radius=2500`);
     expect(radioOk.status).toBe(200);
     const report = (await radioOk.json()) as {
-      abs: { code: string } | null;
+      abs: { code: string; geometry?: { type: string } } | null;
       population: { year: number } | null;
       epidemiology: { latestWeek: { year: number; epidemiologicalWeek: number } } | null;
       vaccination: { campaigns: Array<{ campaign: string }> } | null;
@@ -86,6 +86,7 @@ describe('REST API endpoints', () => {
       waitingLists: { url: string };
     };
     expect(report.abs?.code).toBe('054');
+    expect(report.abs?.geometry?.type).toBe('MultiPolygon');
     expect(report.population?.year).toBe(2026);
     expect(report.epidemiology?.latestWeek.year).toBe(2026);
     expect(report.vaccination?.campaigns[0]?.campaign).toBe('Grip: Campanya 2026');
@@ -162,7 +163,31 @@ describe('MCP endpoint (/mcp)', () => {
       method: 'tools/call',
       params: { name: 'get_health_radiografia', arguments: { lat: 41.3888, lng: 2.1618, radiusMeters: 2500 } }
     });
-    expect(((await callRadio.json()) as { result: { structuredContent: { abs: { code: string } } } }).result.structuredContent.abs.code).toBe('054');
+    const callRadioJson = (await callRadio.json()) as {
+      result: {
+        content: Array<{ type: string; text: string }>;
+        structuredContent: {
+          abs: {
+            code: string;
+            name: string;
+            bbox: unknown;
+            centroid: unknown;
+            geometry?: unknown;
+          };
+        };
+      };
+    };
+    const mcpAbs = callRadioJson.result.structuredContent.abs;
+    expect(mcpAbs.code).toBe('054');
+    expect(mcpAbs.name).toBeTruthy();
+    expect(mcpAbs.bbox).toBeTruthy();
+    expect(mcpAbs.centroid).toBeTruthy();
+    expect(mcpAbs.geometry).toBeUndefined();
+    const parsedContent = JSON.parse(callRadioJson.result.content[0]?.text ?? '{}') as {
+      abs?: { code?: string; geometry?: unknown };
+    };
+    expect(parsedContent.abs?.code).toBe('054');
+    expect(parsedContent.abs?.geometry).toBeUndefined();
 
     const callList = await postMcp(baseUrl, {
       jsonrpc: '2.0',
